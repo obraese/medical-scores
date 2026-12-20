@@ -1,68 +1,10 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" class="score-compact">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duke-Kriterien · Infektiöse Endokarditis (ESC 2023)</title>
-<link rel="stylesheet" href="style.css">
-<style>
-  :root { --ink:#13344a; --teal:#086762; --soft:#e6f5f2; --sub:#506376; }
-  .container,.appbar-inner { max-width:1040px }
-  .container { padding-top:18px; color:var(--ink); font-size:14px; line-height:1.4 }
-  header,.actions,.summary,.line,h2 { display:flex; align-items:center; gap:10px }
-  header,h2,.summary { justify-content:space-between }
-  h1,h2,p { margin:0 }
-  h1 { font-size:clamp(21px,3vw,27px); letter-spacing:-.7px }
-  .eyebrow { color:var(--teal); font-weight:700; font-size:12px; letter-spacing:1px; text-transform:uppercase }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:14px 0 }
-  .card { padding:14px 16px; box-shadow:0 2px 6px #173a5007 }
-  h2 { font-size:17px; margin:0 4px 9px }
-  h2 span { color:var(--teal); background:var(--soft); border-radius:8px; padding:3px 9px; font-size:13px }
-  .row { border-top:1px solid var(--border) }
-  .line { gap:0; border-radius:8px; min-height:48px }
-  .line:hover { background:#f4f8fa }
-  .line:has(:checked) { background:var(--soft); color:#075a55 }
-  label { display:flex; flex:1; align-items:center; cursor:pointer; padding:10px 6px; min-height:48px; gap:11px; font-weight:600 }
-  input { margin:0; width:19px; height:19px; flex:none; accent-color:var(--teal) }
-  small,.note,footer { display:block; font-size:13px; font-weight:400; color:var(--sub) }
-  .note { margin:0 5px 8px }
-  label:has(:disabled) { color:var(--sub); cursor:default; font-weight:400 }
-  button { color:var(--ink); font-weight:600; min-height:40px }
-  .info { width:42px; height:44px; border:none; background:none; box-shadow:none; padding:0; color:var(--sub) }
-  .info span { display:inline-grid; place-items:center; width:19px; height:19px; border-radius:50%; border:1.5px solid currentColor; font: bold 14px Georgia }
-  .info:hover,.info[aria-expanded=true] { color:white; background:var(--teal) }
-  .help { padding:8px 10px 13px 36px; line-height:1.55; color:#344e62; font-size:13px }
-  details { border-top:1px solid var(--border); padding:10px 6px 0 }
-  summary { cursor:pointer; font-weight:600 }
-  details:has(:checked) summary { color:var(--teal) }
-  .summary { position:sticky; bottom:10px; background:white; box-shadow:0 4px 18px #13344a14; border-left:5px solid #71869a; z-index:4 }
-  .summary[data-state=possible] { border-left-color:#c28213; background:#fff9ed }
-  .summary[data-state=definite] { border-left-color:#b73542; background:#fff5f4 }
-  .summary strong { font-size:19px; display:block }
-  .actions { flex-shrink:0; gap:6px }
-  .primary { color:white; background:var(--teal); border-color:var(--teal) }
-  button:disabled { opacity:.55; cursor:default }
-  footer { margin:14px 4px 0 }
-  footer details { border:0; padding:0 0 8px }
-  footer p { margin:6px 0 }
-  #feedback:empty { display:none }
-  #feedback { font-weight:600; color:var(--teal) }
-  textarea { width:100%; min-height:115px; font:inherit }
-  :focus-visible { outline:3px solid #2979b8; outline-offset:1px }
-  html { scroll-padding:75px 0 165px }
-  @media(max-width:800px) {
-    .container { padding:12px }
-    .grid { grid-template-columns:1fr; gap:10px; margin:10px 0 }
-    .card { padding:12px }
-    .summary { align-items:stretch; flex-direction:column; gap:6px; bottom:0; padding-bottom:max(10px,env(safe-area-inset-bottom)) }
-    .summary strong { font-size:17px }
-    .actions button { flex:1; font-size:13px; padding:6px }
-    header button { font-size:12px; padding:6px }
-    .eyebrow { font-size:10px; letter-spacing:.5px }
-    .appbar-inner { padding:8px 12px }
-  }
-  @media(max-height:480px) { .summary,.appbar { position:static } }
-</style>
+<link rel="stylesheet" href="style.css?v=compact1">
 </head>
 <body>
 <main class="container">
@@ -74,7 +16,10 @@
   <div class="grid">
     <section class="card">
       <h2>Hauptkriterien <span id="majorCount">0 / 2</span></h2>
-      <p class="note">Die ersten drei Befunde zählen zusammen höchstens einmal.</p>
+      <h3>1 · Mikrobiologie <span id="microCount">0 / 1</span></h3>
+      <p class="note" id="microNote" aria-live="polite"></p>
+      <div id="micro"></div>
+      <h3>2 · Bildgebung <span id="imageCount">0 / 1</span></h3>
       <div id="major"></div>
       <details id="pathBox">
         <summary id="pathTitle">Pathologischer Nachweis</summary>
@@ -112,14 +57,27 @@
 <script>
 const $ = id => document.getElementById(id);
 const microbiology = [
-  ["typical","Typischer Erreger in 2 separaten Blutkulturen","Orale Streptokokken, S. gallolyticus, HACEK-Gruppe, S. aureus oder E. faecalis."],
-  ["persistent","Kontinuierlich positive Blutkulturen","Mit Endokarditis vereinbarer Erreger in mindestens zwei Proben mit mehr als 12 Stunden Abstand. Alternativ alle 3 oder die Mehrheit von mindestens 4 separaten Blutkulturen positiv, Abstand zwischen erster und letzter Entnahme mindestens 1 Stunde."],
-  ["coxiella","Coxiella burnetii","Eine positive Blutkultur oder Phase-I-IgG-Titer über 1:800.","Eine positive Blutkultur oder Phase-I-IgG > 1:800"]
+  ["typical","Typischer Erreger in ≥ 2 separaten Blutkulturen",
+    `<b>Welcher Erreger?</b> Derselbe typische Erreger in mindestens zwei getrennt entnommenen Blutkulturen. Zwei positive Flaschen aus derselben Abnahme reichen dafür nicht.<br>
+    <b>Typische Erreger nach ESC 2023</b><br>
+    Orale Streptokokken, <em>Streptococcus gallolyticus</em>, <em>Staphylococcus aureus</em>, <em>Enterococcus faecalis</em> und die HACEK-Gruppe.<br>
+    <b>HACEK</b><br>
+    <b>H</b>aemophilus · <b>A</b>ggregatibacter · <b>C</b>ardiobacterium · <b>E</b>ikenella · <b>K</b>ingella<br>
+    <b>Beispiel</b> Zwei separate Abnahmen um 08:00 und 08:30 Uhr mit <em>S. aureus</em> erfüllen diese Bedingung bereits.`,
+    "Hier zählt die Erregerart. Kein Mindestabstand vorgegeben."],
+  ["persistent","Kontinuierlich positive Blutkulturen",
+    `<b>Wie oft und wann?</b> Derselbe mit Endokarditis vereinbare Erreger kann auch außerhalb der Liste typischer Erreger liegen. Es genügt eine der beiden Konstellationen.<br>
+    <b>A</b> Mindestens zwei positive Proben mit <b>mehr als 12 Stunden</b> zwischen den Entnahmen.<br>
+    <b>B</b> Alle 3 oder mehr als die Hälfte von mindestens 4 separaten Blutkulturen positiv (z. B. 3 von 4). Erste und letzte Entnahme mindestens 1 Stunde auseinander.<br>
+    Entscheidend sind die Entnahmezeiten, nicht die Zeit bis zur Positivmeldung.<br>
+    <b>Beispiel</b> <em>S. aureus</em> um 08:00 und 21:00 Uhr erfüllt beide Zeilen. Beide belegen dasselbe mikrobiologische Hauptkriterium.`,
+    "Hier zählen Anzahl und zeitlicher Abstand der Entnahmen."],
+  ["coxiella","Coxiella burnetii","Für diesen Erreger gilt eine Sonderregel. Einer der beiden Nachweise genügt bereits für das mikrobiologische Hauptkriterium. Ein Phase-I-IgG-Titer von genau 1:800 allein reicht nicht.","Eine positive Blutkultur oder Phase-I-IgG > 1:800"]
 ];
 const imaging = ["imaging","Endokarditistypische Bildgebung","Charakteristische anatomische oder metabolische Läsion an Klappe, perivalvulär, periprothetisch oder an Fremdmaterial in TTE/TEE, Herz-CT, FDG-PET/CT(A) oder Leukozyten-SPECT/CT."];
 const minors = [
   ["pred","Prädisposition","Hohes Risiko z. B. bei früherer Endokarditis, Klappenprothese, Klappenrekonstruktion mit Fremdmaterial, bestimmten angeborenen Herzfehlern oder dauerhaftem VAD. Intermediäres Risiko z. B. bei degenerativem, rheumatischem oder angeborenem Klappenvitium, Schrittmacher/ICD oder hypertropher Kardiomyopathie. Auch i. v. Drogenkonsum zählt.","Hohes oder intermediäres kardiales Risiko oder i. v. Drogenkonsum"],
-  ["fever","Fieber > 38 °C"],
+  ["fever","Fieber > 38 °C","Eine gemessene Temperatur über 38 °C erfüllt das Kriterium. Genau 38,0 °C genügen nicht."],
   ["vascular","Embolische oder vaskuläre Befunde","Auch asymptomatische Bildbefunde. Systemische oder pulmonale Embolien, Infarkte und Abszesse, hämatogene septische Knochen- oder Gelenkherde wie Spondylodiszitis, mykotische Aneurysmen, intrakranielle Ischämien oder Blutungen, konjunktivale Blutungen oder Janeway-Läsionen."],
   ["immune","Immunologische Phänomene","Glomerulonephritis, Osler-Knötchen, Roth-Flecken oder positiver Rheumafaktor."],
   ["microMinor","Mikrobiologischer Hinweis","Positive Blutkultur unterhalb der Hauptkriterien oder serologischer Hinweis auf eine aktive Infektion mit passendem Erreger. Den gleichen Nachweis nur einmal werten.","Ohne mikrobiologisches Hauptkriterium"]
@@ -139,7 +97,8 @@ function addRow(group, [id,title,help,hint]) {
   };
   $(group).append(row);
 }
-[...microbiology, imaging].forEach(row => addRow("major",row));
+microbiology.forEach(row => addRow("micro",row));
+addRow("major",imaging);
 minors.forEach(row => addRow("minor",row));
 
 function evaluateCase(values) {
@@ -175,7 +134,13 @@ function evaluateCase(values) {
 const boxes = [...document.querySelectorAll('input[type="checkbox"]')];
 let current;
 function render() {
-  const micro = microbiology.some(([key]) => $(key).checked);
+  const hits = microbiology.filter(([key]) => $(key).checked).length;
+  const micro = hits > 0;
+  $("microCount").textContent = Number(micro) + " / 1";
+  $("imageCount").textContent = Number($("imaging").checked) + " / 1";
+  $("microNote").textContent = hits > 1
+    ? hits + " Bedingungen erfüllt. Sie belegen zusammen 1 mikrobiologisches Hauptkriterium."
+    : "Eine der drei Bedingungen genügt. Auch bei mehreren Treffern zählt nur 1 Hauptkriterium.";
   if (micro) $("microMinor").checked = false;
   $("microMinor").disabled = micro;
   $("hint-microMinor").textContent = micro ? "Bereits als Hauptkriterium gewertet" : minors.at(-1)[3];
