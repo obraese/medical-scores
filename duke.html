@@ -57,21 +57,23 @@
 <script>
 const $ = id => document.getElementById(id);
 const microbiology = [
-  ["typical","Typischer Erreger in ≥ 2 separaten Blutkulturen",
-    `<b>Welcher Erreger?</b> Derselbe typische Erreger in mindestens zwei getrennt entnommenen Blutkulturen. Zwei positive Flaschen aus derselben Abnahme reichen dafür nicht.<br>
+  ["typical","Typischer Erreger in ≥ 2 separaten BK-Sets",
+    `<b>Welcher Erreger?</b> Nur die unten genannten Erreger zählen für A. Derselbe Erreger muss in mindestens zwei separat abgenommenen Blutkultursets (BK-Sets) nachgewiesen sein. Zwei positive Flaschen aus derselben Abnahme reichen dafür nicht.<br>
     <b>Typische Erreger nach ESC 2023</b><br>
     Orale Streptokokken, <em>Streptococcus gallolyticus</em>, <em>Staphylococcus aureus</em>, <em>Enterococcus faecalis</em> und die HACEK-Gruppe.<br>
     <b>HACEK</b><br>
     <b>H</b>aemophilus · <b>A</b>ggregatibacter · <b>C</b>ardiobacterium · <b>E</b>ikenella · <b>K</b>ingella<br>
-    <b>Beispiel</b> Zwei separate Abnahmen um 08:00 und 08:30 Uhr mit <em>S. aureus</em> erfüllen diese Bedingung bereits.`,
-    "Hier zählt die Erregerart. Kein Mindestabstand vorgegeben."],
+    <b>Beispiel</b> Zwei separate Abnahmen um 08:00 und 08:30 Uhr mit <em>S. aureus</em> erfüllen nur A. Bei <em>Enterococcus faecium</em> greift A nie, bei <em>Enterococcus faecalis</em> schon.`,
+    "Nur ESC-Liste, z. B. S. aureus oder E. faecalis. Kein Mindestabstand."],
   ["persistent","Kontinuierlich positive Blutkulturen",
-    `<b>Wie oft und wann?</b> Derselbe mit Endokarditis vereinbare Erreger kann auch außerhalb der Liste typischer Erreger liegen. Es genügt eine der beiden Konstellationen.<br>
-    <b>A</b> Mindestens zwei positive Proben mit <b>mehr als 12 Stunden</b> zwischen den Entnahmen.<br>
-    <b>B</b> Alle 3 oder mehr als die Hälfte von mindestens 4 separaten Blutkulturen positiv (z. B. 3 von 4). Erste und letzte Entnahme mindestens 1 Stunde auseinander.<br>
-    Entscheidend sind die Entnahmezeiten, nicht die Zeit bis zur Positivmeldung.<br>
-    <b>Beispiel</b> <em>S. aureus</em> um 08:00 und 21:00 Uhr erfüllt beide Zeilen. Beide belegen dasselbe mikrobiologische Hauptkriterium.`,
-    "Hier zählen Anzahl und zeitlicher Abstand der Entnahmen."],
+    `<b>Welche Erreger?</b> Derselbe mit Endokarditis vereinbare Erreger in mehreren BK-Sets. Die ESC nennt für B keine abschließende Liste. Auch Erreger außerhalb von A kommen infrage, etwa <em>Enterococcus faecium</em> oder bei passendem Befund <em>Staphylococcus epidermidis</em> (z. B. bei Klappenprothese). Kontamination prüfen.<br>
+    <b>Eine der beiden Regeln muss erfüllt sein</b><br>
+    1. Mindestens zwei positive BK-Sets mit <b>mehr als 12 Stunden</b> zwischen den Entnahmen.<br>
+    2. Alle 3 von 3 oder mehr als die Hälfte von mindestens 4 BK-Sets positiv (z. B. 3 von 4). Zwischen erster und letzter Entnahme liegen <b>mindestens 60 Minuten</b>.<br>
+    Es zählen Entnahmezeiten, keine Labor-Meldezeiten.<br>
+    <b>Nur B</b> · <em>E. faecium</em> um 08:00 und 21:00 Uhr. Der Erreger fehlt in A, der Abstand beträgt 13 Stunden.<br>
+    <b>A und B</b> · <em>S. aureus</em> zu denselben Zeiten. A genügt bereits. B bringt kein weiteres Hauptkriterium.`,
+    "Auch außerhalb der ESC-Liste, z. B. E. faecium. 2 positive Sets > 12 h auseinander oder 3/3 bzw. Mehrheit bei ≥ 4 Sets über ≥ 1 h."],
   ["coxiella","Coxiella burnetii","Für diesen Erreger gilt eine Sonderregel. Einer der beiden Nachweise genügt bereits für das mikrobiologische Hauptkriterium. Ein Phase-I-IgG-Titer von genau 1:800 allein reicht nicht.","Eine positive Blutkultur oder Phase-I-IgG > 1:800"]
 ];
 const imaging = ["imaging","Endokarditistypische Bildgebung","Charakteristische anatomische oder metabolische Läsion an Klappe, perivalvulär, periprothetisch oder an Fremdmaterial in TTE/TEE, Herz-CT, FDG-PET/CT(A) oder Leukozyten-SPECT/CT."];
@@ -80,13 +82,21 @@ const minors = [
   ["fever","Fieber > 38 °C","Eine gemessene Temperatur über 38 °C erfüllt das Kriterium. Genau 38,0 °C genügen nicht."],
   ["vascular","Embolische oder vaskuläre Befunde","Auch asymptomatische Bildbefunde. Systemische oder pulmonale Embolien, Infarkte und Abszesse, hämatogene septische Knochen- oder Gelenkherde wie Spondylodiszitis, mykotische Aneurysmen, intrakranielle Ischämien oder Blutungen, konjunktivale Blutungen oder Janeway-Läsionen."],
   ["immune","Immunologische Phänomene","Glomerulonephritis, Osler-Knötchen, Roth-Flecken oder positiver Rheumafaktor."],
-  ["microMinor","Mikrobiologischer Hinweis","Positive Blutkultur unterhalb der Hauptkriterien oder serologischer Hinweis auf eine aktive Infektion mit passendem Erreger. Den gleichen Nachweis nur einmal werten.","Ohne mikrobiologisches Hauptkriterium"]
+  ["microMinor","Mikrobiologischer Hinweis",
+    `<b>Positive Blutkultur</b> · Die ESC nennt hier keine feste Erregerliste. Schon ein klinisch relevanter positiver Nachweis kann genügen, wenn er A, B und C nicht erfüllt. Das gilt auch für typische Erreger.<br>
+    <b>Beispiele für 1 Nebenkriterium</b><br>
+    • <em>S. aureus</em> in nur 1 von 3 BK-Sets.<br>
+    • <em>E. faecium</em> in 2 von 2 BK-Sets um 08:00 und 08:30 Uhr. Kein typischer Erreger nach A und zu kurzer Abstand für B.<br>
+    <b>Einzelbefunde prüfen</b> · Bei möglicher Hautkontamination, z. B. <em>S. epidermidis</em> in nur einer Flasche, klinische Relevanz klären. Kontaminationen und isolierte Urin- oder Wundkulturen nicht anrechnen.<br>
+    <b>Alternativ Serologie</b> · Hinweis auf eine aktive Infektion mit einem zur Endokarditis passenden Erreger, z. B. <em>Bartonella</em> oder <em>Brucella</em>. Ein früherer Kontakt allein genügt nicht. Sonderregel C für <em>Coxiella burnetii</em> beachten.`,
+    "Positive Blutkultur ohne A–C (keine feste Erregerliste) oder Serologie einer aktiven Infektion mit passendem Erreger."]
 ];
 
 function addRow(group, [id,title,help,hint]) {
   const row = document.createElement("div");
   row.className = "row";
-  row.innerHTML = `<div class="line"><label><input type="checkbox" id="${id}"><span>${title}
+  const prefix = group === "micro" ? "ABC"[microbiology.findIndex(row => row[0] === id)] + " · " : "";
+  row.innerHTML = `<div class="line"><label><input type="checkbox" id="${id}"><span>${prefix}${title}
     ${hint ? '<small id="hint-'+id+'">'+hint+'</small>' : ''}</span></label>
     ${help ? `<button class="info" aria-label="Details zu ${title}" aria-controls="help-${id}" aria-expanded="false"><span aria-hidden="true">i</span></button>` : ''}
     </div>${help ? `<p class="help" id="help-${id}" hidden>${help}</p>` : ''}`;
@@ -140,10 +150,10 @@ function render() {
   $("imageCount").textContent = Number($("imaging").checked) + " / 1";
   $("microNote").textContent = hits > 1
     ? hits + " Bedingungen erfüllt. Sie belegen zusammen 1 mikrobiologisches Hauptkriterium."
-    : "Eine der drei Bedingungen genügt. Auch bei mehreren Treffern zählt nur 1 Hauptkriterium.";
+    : "A, B oder C genügt. Ist A erfüllt, musst du B nicht mehr prüfen.";
   if (micro) $("microMinor").checked = false;
   $("microMinor").disabled = micro;
-  $("hint-microMinor").textContent = micro ? "Bereits als Hauptkriterium gewertet" : minors.at(-1)[3];
+  $("hint-microMinor").textContent = micro ? "Mikrobiologie zählt bereits als Hauptkriterium. Keine Doppelwertung." : minors.at(-1)[3];
   current = evaluateCase(Object.fromEntries(boxes.map(input => [input.id,input.checked])));
   const path = $("path").checked;
   $("pathTitle").textContent = path ? "Pathologischer Nachweis erfüllt" : "Pathologischer Nachweis";
