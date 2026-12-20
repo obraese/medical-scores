@@ -133,3 +133,67 @@ a.navbtn:focus-visible{
 
 /* Optional: Links generell */
 a{ color: inherit; }
+
+/* Kompaktes Kriterienlayout: <html class="score-compact"> aktivieren. */
+html.score-compact { --ink:#13344a; --teal:#086762; --soft:#e6f5f2; --sub:#506376; }
+html.score-compact .container, html.score-compact .appbar-inner { max-width:1040px }
+html.score-compact .container { padding-top:18px; color:var(--ink); font-size:14px; line-height:1.4 }
+html.score-compact header, html.score-compact .actions, html.score-compact .summary, html.score-compact .line, html.score-compact h2 { display:flex; align-items:center; gap:10px }
+html.score-compact header, html.score-compact h2, html.score-compact .summary { justify-content:space-between }
+html.score-compact h1, html.score-compact h2, html.score-compact p { margin:0 }
+html.score-compact h1 { font-size:clamp(21px,3vw,27px); letter-spacing:-.7px }
+html.score-compact .eyebrow { color:var(--teal); font-weight:700; font-size:12px; letter-spacing:1px; text-transform:uppercase }
+html.score-compact .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:14px 0 }
+html.score-compact .card { padding:14px 16px; box-shadow:0 2px 6px #173a5007 }
+html.score-compact h2 { font-size:17px; margin:0 4px 9px }
+html.score-compact h2 span { color:var(--teal); background:var(--soft); border-radius:8px; padding:3px 9px; font-size:13px }
+html.score-compact .row { border-top:1px solid var(--border) }
+html.score-compact .line { gap:0; border-radius:8px; min-height:48px }
+html.score-compact .line:hover { background:#f4f8fa }
+html.score-compact .line:has(:checked) { background:var(--soft); color:#075a55 }
+html.score-compact label { display:flex; flex:1; align-items:center; cursor:pointer; padding:10px 6px; min-height:48px; gap:11px; font-weight:600 }
+html.score-compact input { margin:0; width:19px; height:19px; flex:none; accent-color:var(--teal) }
+html.score-compact small, html.score-compact .note, html.score-compact footer { display:block; font-size:13px; font-weight:400; color:var(--sub) }
+html.score-compact .note { margin:0 5px 8px }
+html.score-compact label:has(:disabled) { color:var(--sub); cursor:default; font-weight:400 }
+html.score-compact button { color:var(--ink); font-weight:600; min-height:40px }
+html.score-compact .info { width:42px; height:44px; border:none; background:none; box-shadow:none; padding:0; color:var(--sub) }
+html.score-compact .info span { display:inline-grid; place-items:center; width:19px; height:19px; border-radius:50%; border:1.5px solid currentColor; font: bold 14px Georgia }
+html.score-compact .info:hover, html.score-compact .info[aria-expanded=true] { color:white; background:var(--teal) }
+html.score-compact .help { padding:8px 10px 13px 36px; line-height:1.55; color:#344e62; font-size:13px }
+html.score-compact details { border-top:1px solid var(--border); padding:10px 6px 0 }
+html.score-compact summary { cursor:pointer; font-weight:600 }
+html.score-compact details:has(:checked) summary { color:var(--teal) }
+html.score-compact .summary { position:sticky; bottom:10px; background:white; box-shadow:0 4px 18px #13344a14; border-left:5px solid #71869a; z-index:4 }
+html.score-compact .summary[data-state=possible] { border-left-color:#c28213; background:#fff9ed }
+html.score-compact .summary[data-state=definite] { border-left-color:#b73542; background:#fff5f4 }
+html.score-compact .summary strong { font-size:19px; display:block }
+html.score-compact .actions { flex-shrink:0; gap:6px }
+html.score-compact .primary { color:white; background:var(--teal); border-color:var(--teal) }
+html.score-compact button:disabled { opacity:.55; cursor:default }
+html.score-compact footer { margin:14px 4px 0 }
+html.score-compact footer details { border:0; padding:0 0 8px }
+html.score-compact footer p { margin:6px 0 }
+html.score-compact #feedback:empty { display:none }
+html.score-compact #feedback { font-weight:600; color:var(--teal) }
+html.score-compact textarea { width:100%; min-height:115px; font:inherit }
+html.score-compact :focus-visible { outline:3px solid #2979b8; outline-offset:1px }
+html.score-compact { scroll-padding:75px 0 165px }
+html.score-compact h3 { margin:8px 5px 4px; font-size:14px; color:var(--teal); display:flex; justify-content:space-between }
+html.score-compact h3 span { font-size:13px }
+html.score-compact .help b { color:var(--ink) }
+html.score-compact .help em { font-style:italic }
+@media(max-width:800px) {
+  html.score-compact .container { padding:12px }
+  html.score-compact .grid { grid-template-columns:1fr; gap:10px; margin:10px 0 }
+  html.score-compact .card { padding:12px }
+  html.score-compact .summary { align-items:stretch; flex-direction:column; gap:6px; bottom:0; padding-bottom:max(10px,env(safe-area-inset-bottom)) }
+  html.score-compact .summary strong { font-size:17px }
+  html.score-compact .actions button { flex:1; font-size:13px; padding:6px }
+  html.score-compact header button { font-size:12px; padding:6px }
+  html.score-compact .eyebrow { font-size:10px; letter-spacing:.5px }
+  html.score-compact .appbar-inner { padding:8px 12px }
+}
+@media(max-height:480px) {
+  html.score-compact .summary, html.score-compact .appbar { position:static }
+}
