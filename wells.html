@@ -18,6 +18,11 @@
   .setting {min-width:0}
   .years {margin-left:auto}
   #wells #age {width:86px;padding:7px 9px;margin-top:2px}
+  #guide {margin-top:10px;padding:8px 12px;border-left:3px solid var(--teal);background:var(--soft);border-radius:6px;color:#164e4b;font-size:13px}
+  #wells #guide details {padding:0;border:0}
+  #guide p {margin-top:5px}
+  #guide summary {line-height:1.55}
+  #guide a {text-underline-offset:2px}
   .grid section {min-width:0}
   #wells .line label {padding:8px 4px;gap:9px;min-width:0}
   .pts {margin-left:auto;white-space:nowrap;min-width:32px;text-align:right;font-size:13px;font-weight:700;color:var(--teal)}
@@ -61,8 +66,24 @@
       <button id="pe" aria-pressed="true">Lungenembolie</button>
       <button id="dvt" aria-pressed="false">Beinvenenthrombose</button>
     </div>
-    <div class="setting"><label for="version">Auswertung</label><select id="version"></select></div>
+    <div class="setting"><label for="version">Auswertung</label><select id="version" aria-describedby="hint"></select></div>
     <div class="years"><label for="age">Alter (Jahre)</label><input id="age" type="text" inputmode="numeric" placeholder="optional" autocomplete="off"></div>
+  </div>
+  <div id="guide">
+    <details>
+      <summary><span id="hint" aria-live="polite"></span> · Auswahlhilfe</summary>
+      <div id="peGuide">
+        <p>Bei LAE gibt es keine einheitlich bevorzugte Wells-Variante. Nutze das in deiner Klinik festgelegte Verfahren. Ohne lokale Vorgabe kannst du bei der klassischen zweistufigen Vorauswahl bleiben.</p>
+        <p><b>Klassisch, zweistufig</b> · Der Rechner folgt hier NICE NG158. Die Kriterien zählen 1, 1,5 oder 3 Punkte. Über 4 Punkte gilt eine LAE als wahrscheinlich.</p>
+        <p><b>Vereinfacht, zweistufig</b> · Die DEGAM nutzt bei Brustschmerz in der Hausarztpraxis je 1 Punkt pro Kriterium. Ab 2 Punkten gilt eine LAE als wahrscheinlich.</p>
+        <p><b>Klassisch, dreistufig</b> · Gleiche Punktgewichte wie klassisch zweistufig, mit niedriger, mittlerer und hoher Vortestwahrscheinlichkeit.</p>
+        <p>Beispiel mit Tachykardie und früherer TVT als einzigen Kriterien: klassisch 3 Punkte, vereinfacht 2 Punkte. Das führt zu unterschiedlichen Einstufungen. Lege die Variante vor der Berechnung fest und bleibe bei ihrem Diagnosepfad.</p>
+        <p><a href="https://register.awmf.org/leitlinien/detail/065-002">S2k · Tabelle 3.1</a> · <a href="https://register.awmf.org/leitlinien/detail/053-023">DEGAM · Brustschmerz</a> · <a href="https://www.nice.org.uk/guidance/ng158/chapter/recommendations">NICE · Tabelle 2</a></p>
+      </div>
+      <div id="dvtGuide" hidden>
+        <p>Die <a href="https://register.awmf.org/leitlinien/detail/065-002">deutsche S2k-Leitlinie (Tabelle 2.1)</a> nutzt im Diagnosealgorithmus die zweistufige Einteilung. Ab 2 Punkten ist eine TVT wahrscheinlich. Die dreistufige Alternative verwendet dieselben Punktwerte, aber drei Kategorien. Die vereinfachte LAE-Punktvergabe gilt hier nicht.</p>
+      </div>
+    </details>
   </div>
   <p id="ageError" role="alert" hidden>Bitte 18–120 volle Jahre eingeben oder das Feld leeren.</p>
   <div class="grid" id="criteria"></div>
@@ -86,8 +107,7 @@
   <textarea id="manual" hidden readonly aria-label="Text zum manuellen Kopieren"></textarea>
   <footer>
     <p><b>Vortestwahrscheinlichkeit</b> · Im stationären Setting nur eingeschränkt aussagekräftig. Ein niedriger Score allein schließt eine Thromboembolie nicht aus. Bei hämodynamischer Instabilität und LAE-Verdacht sofortige Notfalldiagnostik.</p>
-    <details><summary>Welche Auswertung gilt?</summary>
-      <p>Vor der Auswertung eine Variante wählen und den zugehörigen Diagnosepfad beibehalten. Der klassische LAE-Score gewichtet die Kriterien unterschiedlich. Die vereinfachte Variante zählt je einen Punkt. Der TVT-Score verwendet in beiden Varianten dieselben Punkte.</p>
+    <details><summary>Wann ist der Score nur eingeschränkt anwendbar?</summary>
       <p>Die Hinweise beziehen sich auf hämodynamisch stabile Erwachsene bei Erstabklärung. Bei stationären Patienten ist die Aussagekraft eingeschränkt, insbesondere beim <a href="https://pubmed.ncbi.nlm.nih.gov/25985219/">TVT-Score</a>. In der Schwangerschaft oder unter laufender Antikoagulation den Standardpfad nicht ungeprüft anwenden. Bei hohem klinischem Verdacht unabhängig vom Score weiter abklären.</p>
       <p id="follow"></p>
     </details>
@@ -166,6 +186,7 @@ function display(which) {
   for (const id of ["pe","dvt"]) $(id).setAttribute("aria-pressed",String(id === mode));
   $("version").replaceChildren(...Object.entries(variants[mode]).map(([key,[label]])=>new Option(label,key)));
   $("version").value = s.version;
+  $("guide").querySelector("details").open = false;
   $("none").checked = s.none;
   $("criteria").replaceChildren();
   const split = mode === "pe" ? 4 : 5;
@@ -214,6 +235,17 @@ function render() {
     $("count"+i).textContent = card.querySelectorAll("input:checked").length+" / "+card.querySelectorAll("input").length;
   }
   $("limits").textContent = limits;
+  $("peGuide").hidden = mode !== "pe";
+  $("dvtGuide").hidden = mode !== "dvt";
+  const hints = mode === "pe" ? {
+    two:"Ohne lokale Vorgabe kannst du bei „Klassisch · 2-stufig“ bleiben (NICE).",
+    simple:"DEGAM · Hausarztpraxis bei Brustschmerz. Je 1 Punkt pro Kriterium.",
+    three:"Gewichteter Score mit drei Stufen · nur bei entsprechendem Diagnosepfad."
+  } : {
+    two:"S2k-Diagnosepfad · zweistufig, TVT ab 2 Punkten wahrscheinlich.",
+    three:"Alternative mit drei Stufen · der S2k-Diagnosepfad nutzt zwei Stufen."
+  };
+  $("hint").textContent = hints[version];
   $("feedback").textContent = "";
   $("manual").hidden = true;
   $("manual").value = "";
