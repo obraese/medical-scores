@@ -1,584 +1,165 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" class="score-compact">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Hyponatriämie – DDx-Algorithmus</title>
-
-  <!-- Global Styles / Navbar -->
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyponatriämie · Diagnostik</title>
+<link rel="stylesheet" href="style.css?v=compact1">
+<style>
+#na [hidden]{display:none}
+#na header{flex-wrap:wrap}
+#na .grid{align-items:start}
+#na .card{min-width:0}
+#na .step + .step{margin-top:14px;padding-top:13px;border-top:1px solid var(--border)}
+#na .choices{display:flex;gap:6px;flex-wrap:wrap}
+#na .choices button{flex:1;min-height:44px;padding:7px 4px;font-size:14px}
+#na button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+#na .hint{font-size:13px;color:var(--sub);margin:7px 3px 0}
+#na .answer{border-top:4px solid var(--teal);line-height:1.5;position:sticky;top:76px}
+#na .answer h2{font-size:20px;margin:4px 0 7px;line-height:1.25}
+#na .next{margin-top:12px;background:var(--soft);border-radius:10px;padding:11px 13px}
+#na .next b{color:var(--teal);display:block;margin-bottom:3px}
+#na .tip{border-left:3px solid #bd7d15;padding:6px 10px;margin-top:12px;color:#764707;background:#fff9ed}
+#na details{margin:10px 0 0;line-height:1.5}
+#na details p{margin:6px 0}
+#na .reference details:first-child{margin:0;border:0;padding-top:0}
+#na footer{padding-bottom:20px}
+@media(max-width:800px){
+ #na .answer{position:static}
+ #na .choices button{font-size:13px}
+ #na .step + .step{padding-top:9px;margin-top:9px}
+ #na h2{font-size:15px;flex-wrap:wrap;gap:4px}
+}
+</style>
 </head>
-
 <body>
-  <div class="container">
-    <div class="card">
-      <h1>Hyponatriämie – differentialdiagnostischer Algorithmus</h1>
-
-      <div class="footer-note" style="margin-top:6px; font-size:14px;">
-        Klick-Entscheidungsbaum (Tonicität → Urin-Osmolalität → Volumenstatus → Urin-Na).
-        Keine Speicherung. (Kopiert wird die aktuelle Auswahl + Ergebnistext.)
-      </div>
-
-      <!-- Toolbar -->
-      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:14px;">
-        <button class="navbtn" id="btnCopy" type="button" style="cursor:pointer;">Ergebnis kopieren</button>
-        <button class="navbtn" id="btnReset" type="button" style="cursor:pointer;">Zurücksetzen</button>
-        <span id="copyState" class="footer-note" style="margin:0; padding:6px 10px; display:none;">✓ kopiert</span>
-      </div>
-
-      <div style="height:14px;"></div>
-
-      <div style="display:grid; grid-template-columns: 1.15fr .85fr; gap:14px; align-items:start;">
-        <!-- LEFT -->
-        <div class="card" style="box-shadow:none; padding:14px; border-radius:14px;">
-          <div style="font-weight:800; margin-bottom:8px; font-size:16px;">Durchklicken</div>
-
-          <!-- Step 1 -->
-          <div class="card" style="box-shadow:none; border-radius:14px; padding:14px; border:1px solid var(--border); margin-bottom:12px;">
-            <div style="display:flex; justify-content:space-between; gap:10px; align-items:flex-start;">
-              <div style="font-weight:800; font-size:15px;">1) Serumosmolalität / Tonicität</div>
-              <div id="badgeTonicity" style="font-size:13px; color:var(--muted); border:1px solid var(--border); padding:6px 10px; border-radius:999px; background:rgba(244,246,248,.7); white-space:nowrap;">
-                ausstehend
-              </div>
-            </div>
-
-            <div style="height:8px;"></div>
-
-            <div class="choicegroup" data-step="tonicity" style="display:grid; gap:10px;">
-              <button class="choicebtn" data-value="hypertonic" type="button">
-                <div class="ct">
-                  <div class="ct-title">Hyperton (&gt; 295 mOsm/kg)</div>
-                  <div class="ct-desc">Osmotische Verschiebung (v.a. Hyperglykämie, Mannitol)</div>
-                </div>
-                <div class="ct-pts">✓</div>
-              </button>
-
-              <button class="choicebtn" data-value="isotonic" type="button">
-                <div class="ct">
-                  <div class="ct-title">Isoton (275–295)</div>
-                  <div class="ct-desc">Pseudohyponatriämie (Hyperlipid-/Hyperproteinämie; Messmethode)</div>
-                </div>
-                <div class="ct-pts">✓</div>
-              </button>
-
-              <button class="choicebtn" data-value="hypotonic" type="button">
-                <div class="ct">
-                  <div class="ct-title">Hypoton (&lt; 275)</div>
-                  <div class="ct-desc">Echte Hyponatriämie → weiter mit Urin-Osmolalität</div>
-                </div>
-                <div class="ct-pts">✓</div>
-              </button>
-            </div>
-
-            <details style="margin-top:10px;">
-              <summary style="cursor:pointer; font-weight:800; font-size:14px;">Rechenhilfe: (geschätzte) Serumosmolalität</summary>
-              <div class="footer-note" style="margin-top:10px; font-size:14px;">
-                <div style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;">
-                  Serumosm ≈ 2×Na + Glukose/18 + Harnstoff/2.8
-                </div>
-                <div style="margin-top:8px;">
-                  Bei Hyperglykämie: korrigiertes Na erwägen (z.B. +1.6–2.4 mmol/L pro 100 mg/dl Glukose über 100).
-                </div>
-              </div>
-            </details>
-          </div>
-
-          <!-- Step 2 -->
-          <div class="card" id="stepUOsm" style="display:none; box-shadow:none; border-radius:14px; padding:14px; border:1px solid var(--border); margin-bottom:12px;">
-            <div style="display:flex; justify-content:space-between; gap:10px; align-items:flex-start;">
-              <div style="font-weight:800; font-size:15px;">2) Urin-Osmolalität (UOsm)</div>
-              <div id="badgeUOsm" style="font-size:13px; color:var(--muted); border:1px solid var(--border); padding:6px 10px; border-radius:999px; background:rgba(244,246,248,.7); white-space:nowrap;">
-                ausstehend
-              </div>
-            </div>
-
-            <div style="height:8px;"></div>
-
-            <div class="choicegroup" data-step="uosm" style="display:grid; gap:10px;">
-              <button class="choicebtn" data-value="lt100" type="button">
-                <div class="ct">
-                  <div class="ct-title">&lt; 100 mOsm/kg</div>
-                  <div class="ct-desc">ADH supprimiert → Wasserexzess / Low-solute</div>
-                </div>
-                <div class="ct-pts">✓</div>
-              </button>
-
-              <button class="choicebtn" data-value="gt100" type="button">
-                <div class="ct">
-                  <div class="ct-title">&gt; 100 mOsm/kg</div>
-                  <div class="ct-desc">ADH aktiv → weiter mit Volumenstatus</div>
-                </div>
-                <div class="ct-pts">✓</div>
-              </button>
-            </div>
-          </div>
-
-          <!-- Step 3 -->
-          <div class="card" id="stepVolume" style="display:none; box-shadow:none; border-radius:14px; padding:14px; border:1px solid var(--border); margin-bottom:12px;">
-            <div style="display:flex; justify-content:space-between; gap:10px; align-items:flex-start;">
-              <div style="font-weight:800; font-size:15px;">3) Klinischer Volumenstatus</div>
-              <div id="badgeVolume" style="font-size:13px; color:var(--muted); border:1px solid var(--border); padding:6px 10px; border-radius:999px; background:rgba(244,246,248,.7); white-space:nowrap;">
-                ausstehend
-              </div>
-            </div>
-
-            <div style="height:8px;"></div>
-
-            <div class="choicegroup" data-step="volume" style="display:grid; gap:10px;">
-              <button class="choicebtn" data-value="hypovolemic" type="button">
-                <div class="ct">
-                  <div class="ct-title">Hypovoläm</div>
-                  <div class="ct-desc">z.B. Orthostase, Tachykardie, trockene Schleimhäute, prärenales Muster</div>
-                </div>
-                <div class="ct-pts">✓</div>
-              </button>
-
-              <button class="choicebtn" data-value="euvolemic" type="button">
-                <div class="ct">
-                  <div class="ct-title">Euvoläm</div>
-                  <div class="ct-desc">kein Ödem/keine Dehydratation → SIADH / endokrin / Medikamente / postoperativ</div>
-                </div>
-                <div class="ct-pts">✓</div>
-              </button>
-
-              <button class="choicebtn" data-value="hypervolemic" type="button">
-                <div class="ct">
-                  <div class="ct-title">Hypervoläm</div>
-                  <div class="ct-desc">Ödeme/Aszites → HI, Zirrhose, nephrotisch, Niereninsuffizienz</div>
-                </div>
-                <div class="ct-pts">✓</div>
-              </button>
-            </div>
-          </div>
-
-          <!-- Step 4 -->
-          <div class="card" id="stepUNa" style="display:none; box-shadow:none; border-radius:14px; padding:14px; border:1px solid var(--border); margin-bottom:0;">
-            <div style="display:flex; justify-content:space-between; gap:10px; align-items:flex-start;">
-              <div style="font-weight:800; font-size:15px;">4) Urin-Natrium (UNa)</div>
-              <div id="badgeUNa" style="font-size:13px; color:var(--muted); border:1px solid var(--border); padding:6px 10px; border-radius:999px; background:rgba(244,246,248,.7); white-space:nowrap;">
-                ausstehend
-              </div>
-            </div>
-
-            <div style="height:8px;"></div>
-
-            <div class="choicegroup" data-step="una" style="display:grid; gap:10px;">
-              <button class="choicebtn" data-value="lt30" type="button">
-                <div class="ct">
-                  <div class="ct-title">&lt; 30 mmol/L</div>
-                  <div class="ct-desc">Extrarenaler Na-Verlust / effektives Volumen ↓ (GI, HI/Zirrhose)</div>
-                </div>
-                <div class="ct-pts">✓</div>
-              </button>
-
-              <button class="choicebtn" data-value="gt30" type="button">
-                <div class="ct">
-                  <div class="ct-title">&gt; 30 mmol/L</div>
-                  <div class="ct-desc">Renaler Na-Verlust / Diuretika / Mineralokortikoid↓ / CSW</div>
-                </div>
-                <div class="ct-pts">✓</div>
-              </button>
-            </div>
-
-            <div class="footer-note" style="margin-top:10px; font-size:14px;">
-              UNa ist besonders hilfreich bei <b>hypovolämischer</b> Hyponatriämie. Unter Diuretika kann UNa verfälscht sein.
-            </div>
-          </div>
-
-          <div class="footer-note" style="margin-top:12px; font-size:14px;">
-            Klinische Entscheidung immer im Kontext (Akuität, Symptome, Komorbiditäten).
-          </div>
-        </div>
-
-        <!-- RIGHT -->
-        <div class="card" style="box-shadow:none; padding:14px; border-radius:14px;">
-          <div style="font-weight:800; margin-bottom:8px; font-size:16px;">Interpretation</div>
-
-          <div class="card" style="box-shadow:none; border-radius:14px; padding:14px; border:1px solid var(--border); background:rgba(244,246,248,.35);">
-            <div id="resHeadline" style="font-weight:900; margin-bottom:8px; font-size:16px;">Noch keine Auswahl</div>
-
-            <div id="pillRow" style="display:none; gap:8px; flex-wrap:wrap; margin:10px 0 8px;"></div>
-
-            <div style="height:1px; background:var(--border); margin:12px 0;"></div>
-
-            <div id="resBody" class="footer-note" style="margin:0; font-size:14px;">
-              Wähle links die Knoten (Tonicität → UOsm → Volumenstatus → UNa). Das Ergebnis erscheint hier.
-            </div>
-          </div>
-
-          <div style="height:12px;"></div>
-
-          <details open>
-            <summary style="cursor:pointer; font-weight:900; font-size:15px;">Standard-Labors (praktisch)</summary>
-            <div class="footer-note" style="margin-top:10px; font-size:14px;">
-              <ul style="margin:8px 0 0; padding-left:18px;">
-                <li>Serumosmolalität (gemessen, wenn möglich)</li>
-                <li>UOsm, UNa (ggf. auch UK, Urea), Kreatinin, Harnstoff</li>
-                <li>Glukose (Hypertonie-Check), ggf. TG/Proteine bei Pseudohyponatriämie</li>
-                <li>TSH/fT4 und Morgen-Cortisol (Ausschluss Hypothyreose / (sek.) NNR-Insuffizienz, v.a. bei vermutetem SIADH)</li>
-              </ul>
-            </div>
-          </details>
-
-          <div style="height:10px;"></div>
-
-          <details>
-            <summary style="cursor:pointer; font-weight:900; font-size:15px;">Therapie-Sicherheitsanker (Korrekturrate)</summary>
-            <div class="footer-note" style="margin-top:10px; font-size:14px;">
-              <ul style="margin:8px 0 0; padding-left:18px;">
-                <li>Zu schnelle Korrektur → Risiko ODS (v.a. chronisch, Alkoholismus, Mangelernährung, Leberkrankheit).</li>
-                <li>Typische Zielrahmen: <b>≤ 6–8 mmol/L / 24 h</b>, Hochrisiko eher ≤ 6.</li>
-                <li>Bei schweren neurologischen Symptomen: zuerst Symptomkontrolle (z.B. hypertones NaCl nach Hausstandard), dann engmaschig steuern.</li>
-              </ul>
-            </div>
-          </details>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <style>
-    /* Mini-UI-Klassen passend zu deinen Tools (ohne zusätzliche globale CSS-Datei) */
-    .choicebtn{
-      text-align:left;
-      display:flex;
-      gap:12px;
-      align-items:flex-start;
-      padding:12px 14px; /* etwas größer */
-      border-radius:14px;
-      border:1px solid var(--border);
-      background:var(--card);
-      cursor:pointer;
-    }
-    .choicebtn:hover{ border-color:#d1d5db; }
-    .choicebtn.selected{
-      border:2px solid #7aa7e6;
-      background:#eef6ff;
-    }
-    .ct{flex:1;}
-    .ct-title{font-weight:800; margin-bottom:4px; font-size:14.5px;}
-    .ct-desc{color:var(--muted); font-size:14px; line-height:1.35;}
-    .ct-pts{color:var(--muted); font-size:14px; white-space:nowrap; margin-top:2px;}
-    .pill{
-      display:inline-flex;
-      gap:8px;
-      align-items:center;
-      padding:8px 10px;
-      border-radius:999px;
-      border:1px solid var(--border);
-      background:var(--card);
-      font-size:13px; /* größer */
-      color:var(--text);
-    }
-    .pill b{font-weight:900;}
-    @media (max-width: 900px){
-      .container > .card > div[style*="grid-template-columns"]{ grid-template-columns: 1fr !important; }
-    }
-  </style>
-
-  <script>
-    const state = { tonicity:null, uosm:null, volume:null, una:null };
-
-    const labels = {
-      tonicity: { hypertonic:"hyperton", isotonic:"isoton (Pseudo)", hypotonic:"hypoton (echt)" },
-      uosm: { lt100:"UOsm <100", gt100:"UOsm >100" },
-      volume: { hypovolemic:"hypovoläm", euvolemic:"euvoläm", hypervolemic:"hypervoläm" },
-      una: { lt30:"UNa <30", gt30:"UNa >30" }
-    };
-
-    const el = (id)=>document.getElementById(id);
-
-    const badges = {
-      tonicity: el("badgeTonicity"),
-      uosm: el("badgeUOsm"),
-      volume: el("badgeVolume"),
-      una: el("badgeUNa")
-    };
-
-    const steps = {
-      uosm: el("stepUOsm"),
-      volume: el("stepVolume"),
-      una: el("stepUNa")
-    };
-
-    function setBadge(stepKey){
-      const v = state[stepKey];
-      const b = badges[stepKey];
-      if(!b) return;
-
-      b.style.color = "var(--muted)";
-      b.style.border = "1px solid var(--border)";
-      b.style.background = "rgba(244,246,248,.7)";
-
-      if(!v){
-        b.textContent = "ausstehend";
-        return;
-      }
-      b.textContent = labels[stepKey]?.[v] ?? "gesetzt";
-      b.style.color = "#0b0f17";
-      b.style.border = "1px solid rgba(122,167,230,.65)";
-      b.style.background = "#eef6ff";
-    }
-
-    function clearDownstream(fromKey){
-      const order = ["tonicity","uosm","volume","una"];
-      const idx = order.indexOf(fromKey);
-      for(let i=idx+1;i<order.length;i++){
-        const k = order[i];
-        state[k]=null;
-        document.querySelectorAll(`[data-step="${k}"] .choicebtn`).forEach(b=>b.classList.remove("selected"));
-        setBadge(k);
-      }
-    }
-
-    function revealLogic(){
-      // show UOsm only when hypotonic
-      steps.uosm.style.display = (state.tonicity === "hypotonic") ? "" : "none";
-      if(state.tonicity !== "hypotonic"){
-        state.uosm=null; state.volume=null; state.una=null;
-        document.querySelectorAll(`[data-step="uosm"] .choicebtn, [data-step="volume"] .choicebtn, [data-step="una"] .choicebtn`).forEach(b=>b.classList.remove("selected"));
-        setBadge("uosm"); setBadge("volume"); setBadge("una");
-        steps.volume.style.display="none"; steps.una.style.display="none";
-      }
-
-      // show Volume only when UOsm >100
-      steps.volume.style.display = (state.tonicity === "hypotonic" && state.uosm === "gt100") ? "" : "none";
-      if(!(state.tonicity === "hypotonic" && state.uosm === "gt100")){
-        state.volume=null; state.una=null;
-        document.querySelectorAll(`[data-step="volume"] .choicebtn, [data-step="una"] .choicebtn`).forEach(b=>b.classList.remove("selected"));
-        setBadge("volume"); setBadge("una");
-        steps.una.style.display="none";
-      }
-
-      // show UNa after Volume chosen (when hypotonic & UOsm >100)
-      const showUNa = (state.tonicity === "hypotonic" && state.uosm === "gt100" && !!state.volume);
-      steps.una.style.display = showUNa ? "" : "none";
-      if(!showUNa){
-        state.una=null;
-        document.querySelectorAll(`[data-step="una"] .choicebtn`).forEach(b=>b.classList.remove("selected"));
-        setBadge("una");
-      }
-    }
-
-    function buildPills(){
-      const pillRow = el("pillRow");
-      const pills = [];
-      if(state.tonicity) pills.push(["Tonicität", labels.tonicity[state.tonicity]]);
-      if(state.uosm) pills.push(["UOsm", labels.uosm[state.uosm]]);
-      if(state.volume) pills.push(["Volumen", labels.volume[state.volume]]);
-      if(state.una) pills.push(["UNa", labels.una[state.una]]);
-
-      if(!pills.length){
-        pillRow.style.display = "none";
-        pillRow.innerHTML = "";
-        return;
-      }
-      pillRow.style.display = "flex";
-      pillRow.innerHTML = pills.map(([k,v]) => `<span class="pill"><b>${k}:</b> ${v}</span>`).join("");
-    }
-
-    function buildInterpretation(){
-      const headline = el("resHeadline");
-      const body = el("resBody");
-
-      if(!state.tonicity){
-        headline.textContent = "Noch keine Auswahl";
-        body.textContent = "Wähle links die Knoten (Tonicität → UOsm → Volumenstatus → UNa). Das Ergebnis erscheint hier.";
-        return;
-      }
-
-      if(state.tonicity === "hypertonic"){
-        headline.textContent = "Hypertonische Hyponatriämie";
-        body.innerHTML = `
-          <ul style="margin:8px 0 0; padding-left:18px;">
-            <li>Mechanismus: osmotische Verschiebung → Na „verdünnt“.</li>
-            <li>DDx: <b>Hyperglykämie</b> (häufig), Mannitol/andere osmotisch aktive Substanzen.</li>
-            <li>Praktisch: Glukose messen, ggf. <b>Na korrigieren</b> und Ursache behandeln.</li>
-          </ul>`;
-        return;
-      }
-
-      if(state.tonicity === "isotonic"){
-        headline.textContent = "Isotone (Pseudo-)Hyponatriämie";
-        body.innerHTML = `
-          <ul style="margin:8px 0 0; padding-left:18px;">
-            <li>DDx: schwere <b>Hyperlipidämie</b> oder <b>Hyperproteinämie</b> (Messartefakt; indirekte ISE).</li>
-            <li>Praktisch: gemessene Serumosmolalität meist normal; TG/Proteine & Messmethode prüfen.</li>
-          </ul>`;
-        return;
-      }
-
-      // hypotonic
-      if(state.tonicity === "hypotonic" && !state.uosm){
-        headline.textContent = "Hypotone Hyponatriämie (echt) – nächster Knoten: UOsm";
-        body.innerHTML = `
-          <ul style="margin:8px 0 0; padding-left:18px;">
-            <li>Nächster Schritt: <b>Urin-Osmolalität</b> (ADH aktiv vs supprimiert).</li>
-            <li>Parallel: Medikamente (Thiazid, SSRI, Carbamazepin), Trinkmenge, Akuität.</li>
-          </ul>`;
-        return;
-      }
-
-      if(state.uosm === "lt100"){
-        headline.textContent = "UOsm < 100 mOsm/kg → ADH supprimiert";
-        body.innerHTML = `
-          <ul style="margin:8px 0 0; padding-left:18px;">
-            <li>Typisch: <b>primäre Polydipsie</b>, <b>Low-solute</b> (Bier-Potomanie, sehr solutarme Diät).</li>
-            <li>Mechanismus: Wasserexzess übersteigt renale Ausscheidungskapazität (bei zu wenig Solute).</li>
-            <li>Praktisch: Trinkmengen/Diät klären, Solute-Intake erhöhen, Flüssigkeitsrestriktion je nach Setting.</li>
-          </ul>`;
-        return;
-      }
-
-      if(state.uosm === "gt100" && !state.volume){
-        headline.textContent = "UOsm > 100 mOsm/kg → ADH aktiv";
-        body.innerHTML = `
-          <ul style="margin:8px 0 0; padding-left:18px;">
-            <li>Nächster Schritt: <b>Volumenstatus</b> (hypo-/eu-/hypervoläm).</li>
-            <li>Übelkeit, Schmerz, postoperativ können ADH triggern; Medikamentenliste prüfen.</li>
-          </ul>`;
-        return;
-      }
-
-      if(state.volume === "hypervolemic"){
-        headline.textContent = "Hypervolämische hypotone Hyponatriämie";
-        body.innerHTML = `
-          <ul style="margin:8px 0 0; padding-left:18px;">
-            <li>Typisch: <b>HI</b>, <b>Zirrhose</b>, <b>nephrotisches Syndrom</b>, fortgeschrittene Niereninsuffizienz.</li>
-            <li>Mechanismus: effektives zirkulierendes Volumen ↓ → RAAS/ADH ↑ → Wasserretention &gt; Na-Retention.</li>
-            <li>UNa oft <b>niedrig</b> bei HI/Zirrhose (außer Diuretika/Nierenversagen).</li>
-          </ul>`;
-        return;
-      }
-
-      if(state.volume === "euvolemic"){
-        if(!state.una){
-          headline.textContent = "Euvolämische hypotone Hyponatriämie – häufig SIADH";
-          body.innerHTML = `
-            <ul style="margin:8px 0 0; padding-left:18px;">
-              <li>Top-DDx: <b>SIADH</b> (Lunge/ZNS/Malignom/Medikamente).</li>
-              <li>Immer ausschließen: <b>Hypothyreose</b> und <b>(sek.) NNR-Insuffizienz</b> (TSH/fT4, Cortisol).</li>
-              <li>Typisch bei SIADH: UOsm &gt;100, UNa meist &gt;30, klinisch euvoläm.</li>
-            </ul>`;
-          return;
-        }
-        if(state.una === "gt30"){
-          headline.textContent = "Euvoläm + UNa >30 → SIADH sehr wahrscheinlich";
-          body.innerHTML = `
-            <ul style="margin:8px 0 0; padding-left:18px;">
-              <li>Konstellation passt zu <b>SIADH</b> (bei passender Klinik, ohne Diuretika-/Endokrin-Störfaktoren).</li>
-              <li>Nächste Schritte: Trigger suchen, TSH/fT4 + Cortisol, Flüssigkeitsbilanz.</li>
-              <li>Merke: Diuretika können UNa verfälschen – Verlauf/Alternativmarker erwägen.</li>
-            </ul>`;
-          return;
-        }
-        headline.textContent = "Euvoläm + UNa <30 → weniger typisch für SIADH";
-        body.innerHTML = `
-          <ul style="margin:8px 0 0; padding-left:18px;">
-            <li>UNa &lt;30 ist für klassisches SIADH <b>weniger typisch</b>.</li>
-            <li>Mischbilder möglich (z.B. geringe Na-Zufuhr, Vorbehandlung, frühe Phase).</li>
-            <li>Praktisch: Diuretika? Solute-Intake? Effektives Volumen? Endokrin prüfen.</li>
-          </ul>`;
-        return;
-      }
-
-      if(state.volume === "hypovolemic"){
-        if(!state.una){
-          headline.textContent = "Hypovolämische hypotone Hyponatriämie – UNa zur DDx";
-          body.innerHTML = `
-            <ul style="margin:8px 0 0; padding-left:18px;">
-              <li>Nächster Schritt: <b>UNa</b>.</li>
-              <li>UNa &lt;30 → extrarenale Verluste (GI/Blutung/Verbrennung).</li>
-              <li>UNa &gt;30 → renale Verluste (Thiazide!, Mineralokortikoidmangel, CSW, osmotische Diurese).</li>
-            </ul>`;
-          return;
-        }
-        if(state.una === "lt30"){
-          headline.textContent = "Hypovoläm + UNa <30 → extrarenaler Na-Verlust";
-          body.innerHTML = `
-            <ul style="margin:8px 0 0; padding-left:18px;">
-              <li>DDx: <b>Diarrhoe</b>, <b>Erbrechen</b>, Blutverlust, Verbrennungen.</li>
-              <li>Mechanismus: Volumenmangel → ADH ↑ → Wasserretention → Hyponatriämie.</li>
-              <li>Praktisch: Volumen-/Na-Substitution nach Klinik, Ursache behandeln.</li>
-            </ul>`;
-          return;
-        }
-        headline.textContent = "Hypovoläm + UNa >30 → renaler Na-Verlust";
-        body.innerHTML = `
-          <ul style="margin:8px 0 0; padding-left:18px;">
-            <li>DDx: <b>Thiazide</b> (häufig!), Diuretikaeffekt, <b>Mineralokortikoidmangel</b>, <b>CSW</b>, osmotische Diurese.</li>
-            <li>Praktisch: Medikation (Thiazid!), K/Acidose, Cortisol/ACTH-Achse je nach Kontext.</li>
-            <li>Hinweis: Unter Diuretika kann UNa erhöht sein, obwohl extrarenale Ursache vorliegt.</li>
-          </ul>`;
-      }
-    }
-
-    function render(){
-      setBadge("tonicity"); setBadge("uosm"); setBadge("volume"); setBadge("una");
-      revealLogic();
-      buildPills();
-      buildInterpretation();
-    }
-
-    function selectChoice(stepKey, value, btn){
-      state[stepKey] = value;
-      document.querySelectorAll(`[data-step="${stepKey}"] .choicebtn`).forEach(b=>b.classList.remove("selected"));
-      btn.classList.add("selected");
-      setBadge(stepKey);
-      clearDownstream(stepKey);
-      render();
-    }
-
-    document.querySelectorAll(".choicegroup").forEach(group=>{
-      const stepKey = group.getAttribute("data-step");
-      group.querySelectorAll(".choicebtn").forEach(btn=>{
-        btn.addEventListener("click", ()=> selectChoice(stepKey, btn.getAttribute("data-value"), btn));
-      });
-    });
-
-    function composeCopyText(){
-      const lines = [];
-      lines.push("Hyponatriämie – DDx-Algorithmus (Auswahl)");
-      if(state.tonicity) lines.push(`- Tonicität: ${labels.tonicity[state.tonicity]}`);
-      if(state.uosm) lines.push(`- UOsm: ${labels.uosm[state.uosm]}`);
-      if(state.volume) lines.push(`- Volumenstatus: ${labels.volume[state.volume]}`);
-      if(state.una) lines.push(`- UNa: ${labels.una[state.una]}`);
-      lines.push("");
-      lines.push(el("resHeadline").textContent);
-      const tmp = document.createElement("div");
-      tmp.innerHTML = el("resBody").innerHTML;
-      const text = (tmp.textContent || "").replace(/\n{3,}/g,"\n\n").trim();
-      lines.push(text);
-      return lines.join("\n");
-    }
-
-    el("btnCopy").addEventListener("click", async ()=>{
-      const txt = composeCopyText();
-      try{
-        await navigator.clipboard.writeText(txt);
-      }catch(e){
-        const ta = document.createElement("textarea");
-        ta.value = txt;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-      }
-      const cs = el("copyState");
-      cs.style.display = "inline-block";
-      setTimeout(()=> cs.style.display = "none", 1200);
-    });
-
-    el("btnReset").addEventListener("click", ()=>{
-      Object.keys(state).forEach(k=>state[k]=null);
-      document.querySelectorAll(".choicebtn").forEach(btn=>btn.classList.remove("selected"));
-      render();
-    });
-
-    // initial
-    render();
-  </script>
-
-  <script src="nav.js"></script>
+<main id="na" class="container">
+<header><div><p class="eyebrow">Elektrolyte · Erwachsene</p><h1>Hyponatriämie</h1></div><button id="reset">Neu starten</button></header>
+<noscript>Bitte JavaScript aktivieren.</noscript>
+<div class="grid">
+<section class="card" id="path" aria-label="Befunde auswählen"></section>
+<section class="card answer" aria-live="polite" aria-atomic="true">
+<p class="eyebrow">Einordnung</p>
+<h2 id="title"></h2>
+<p id="reason"></p>
+<div class="next"><b>Jetzt prüfen</b><p id="next"></p></div>
+<p class="tip" id="tip" hidden></p>
+</section>
+</div>
+<section class="card reference">
+<details><summary>Basislabor · Was nehme ich ab?</summary>
+<p><b>Blut</b> · Na, K, Glukose, Kreatinin, Harnstoff und gemessene Osmolalität. Na-Vorwerte ansehen.</p>
+<p><b>Spontanurin</b> · Osmolalität und Na zeitgleich mit Blut, möglichst vor Infusionen und Diuretika.</p>
+<p><b>Bei SIAD-Verdacht</b> · Cortisol, TSH, fT4, ggf. Harnsäure. Diuretika und Nierenfunktion prüfen.</p>
+</details>
+<details><summary>SIAD · Kriterien und typische Auslöser</summary>
+<p>Effektive Serumosmolalität &lt; 275 mOsm/kg, Urinosmolalität &gt; 100 mOsm/kg, Urin-Na &gt; 30 mmol/l bei üblicher Salz- und Wasserzufuhr und klinischer Euvolämie.</p>
+<p>Keine kürzliche Diuretikagabe. Nieren-, Nebennieren-, Hypophysen- und Schilddrüseninsuffizienz ausschließen.</p>
+<p><b>Auslöser</b> · Schmerz, Übelkeit, OP, Pneumonie, ZNS-Erkrankung, kleinzelliges Bronchialkarzinom, SSRI/SNRI, Carbamazepin oder Oxcarbazepin.</p>
+</details>
+<details><summary>Notfall und Korrekturgrenzen</summary>
+<p><b>Krampfanfall oder schwere Bewusstseinsstörung</b> · Sofort überwacht versorgen. Bei wahrscheinlicher symptomatischer hypotoner Hyponatriämie NaCl 3 % nach Notfallstandard. Urinbefund nicht abwarten.</p>
+<p><b>Chronisch oder Dauer unklar</b> · Maximal +8 mmol/l in jedem 24-h-Intervall und +16 mmol/l in 48 h. Bei hohem Risiko für osmotische Demyelinisierung engere Obergrenze von +4 bis +6 mmol/l pro 24 h erwägen (ÖGN 2024).</p>
+<p><b>Hohes Risiko</b> · Sehr niedriges Ausgangs-Na, Hypokaliämie, Mangelernährung, Alkoholabhängigkeit oder fortgeschrittene Lebererkrankung.</p>
+<p><b>Na und Diurese engmaschig kontrollieren.</b> Plötzliche Polyurie oder Kaliumsubstitution können den Na-Anstieg beschleunigen.</p>
+</details>
+</section>
+<footer><a href="https://doi.org/10.1530/EJE-13-1020">Europäische Leitlinie · Diagnostik</a> · <a href="https://doi.org/10.1007/s00508-024-02325-5">ÖGN-Konsensus 2024</a></footer>
+</main>
+<script>
+'use strict';
+const steps = [
+ ['ser','Serumosmolalität','mOsm/kg',{low:'< 275',mid:'275–295',high:'> 295'}],
+ ['ton','Effektive Osmolalität','mOsm/kg',{low:'< 275 bestätigt',high:'≥ 275'}],
+ ['uos','Urinosmolalität','mOsm/kg',{low:'≤ 100',high:'> 100'}],
+ ['una','Urin-Na','mmol/l',{low:'≤ 30',high:'> 30'}],
+ ['vol','Volumenstatus','klinisch',{dry:'Hypovoläm',normal:'Euvoläm',wet:'Hypervoläm'}],
+ ['diu','Diuretika','aktuell oder kürzlich',{yes:'Ja',no:'Nein'}]
+];
+function visible(s){
+  const hypo=s.ser==='low'||s.ton==='low';
+  return {ser:true,ton:s.ser==='mid'||s.ser==='high',uos:hypo,una:hypo&&s.uos==='high',vol:!!s.una,diu:!!s.una};
+}
+function choose(s,id,key){
+  const next={...s,[id]:s[id]===key?'':key};
+  // Wechsel des Laborpfads verwirft nachgelagerte Befunde.
+  if(id!=='vol' && id!=='diu'){
+    for(const [name] of steps.slice(steps.findIndex(row=>row[0]===id)+1)) delete next[name];
+  }
+  return next;
+}
+function assess({ser,ton,uos,una,vol,diu}){
+  if(!ser) return ['Serum und Urin gleichzeitig abnehmen','Bei Na < 135 mmol/l zuerst Glukose und gemessene Serumosmolalität prüfen.','Spontanurin für Osmolalität und Urin-Na möglichst vor Infusionen oder Diuretika sichern.'];
+  if(ser!=='low' && ton!=='low'){
+    const mid=ser==='mid';
+    return [ton==='high'?'Keine hypotone Hyponatriämie':mid?'Pseudohyponatriämie prüfen':'Hyperglykämie prüfen',
+      mid?'Hohe Triglyzeride oder Proteine können das Labor-Na bei indirekter Messung zu niedrig erscheinen lassen.':'Glukose oder Mannitol ziehen Wasser ins Extrazellulärvolumen und senken dadurch das Serum-Na.',
+      mid?'Na aus der BGA (direkte ISE) mit dem Laborwert vergleichen. Glukose, Triglyzeride und Gesamtprotein prüfen.':'Glukose, Mannitolgabe und Harnstoff prüfen. Bei Hyperglykämie glukosekorrigiertes Na einordnen.',
+      ton?'':'Harnstoff und Ethanol erhöhen die gemessene Osmolalität. Ist die effektive Osmolalität trotzdem < 275, im Urinpfad weitergehen.'];
+  }
+  if(!uos) return ['Hypotone Hyponatriämie','Die Urinosmolalität zeigt, ob die Niere den Urin maximal verdünnt.','Urinosmolalität im Spontanurin auswählen.'];
+  if(uos==='low') return ['Wasserüberschuss oder geringe Solutzufuhr','Der Urin ist stark verdünnt. Typisch bei Polydipsie, viel Bier oder sehr eiweiß- und salzarmer Kost.','Trinkmenge, hypotone Infusionen und Ernährung der letzten Tage erfragen.','Nach Nahrungs- oder Salzzufuhr kann Na rasch steigen. Diurese und Na verfolgen.'];
+  if(!una) return ['Urin nicht maximal verdünnt','Jetzt hilft das Urin-Na, Volumenmangel und andere Ursachen zu unterscheiden.','Urin-Na aus derselben Probe auswählen.'];
+  const drug=diu==='yes'?'Diuretika können Urin-Na anheben. Präparat und letzte Gabe prüfen, besonders Thiazide.':diu?'':'Diuretika im Medikamentenplan prüfen, auch in Kombipräparaten.';
+  if(una==='low'){
+    if(vol==='wet') return ['Stauung mit niedrigem effektivem Blutvolumen','Trotz Ödemen hält die Niere Natrium zurück. Typisch bei Herzinsuffizienz, Zirrhose oder nephrotischem Syndrom.','Gewichtstrend, Halsvenen, Lungenultraschall, Aszites und Proteinurie prüfen.',drug];
+    if(vol==='dry') return ['Extrarenaler Salzverlust wahrscheinlich','Die Niere spart Natrium. Das passt zu gastrointestinalen Verlusten oder Flüssigkeitsverschiebung ins Gewebe.','Erbrechen, Diarrhö, Drainageverluste und Orthostase prüfen.','Nach Volumenausgleich auf einsetzende Wasserdiurese und raschen Na-Anstieg achten. '+drug];
+    if(vol==='normal') return ['Verdeckter Volumenmangel oder salzarme Kost','Bei üblicher Salzzufuhr wäre ein so niedriges Urin-Na für SIAD untypisch.','Orthostase, Gewichtsverlauf, Trinkmenge und Salzaufnahme prüfen.',drug];
+    return ['Niedriges effektives arterielles Volumen','Die Niere spart Natrium. Ursache kann ein Volumenmangel oder eine Stauung sein.','Verluste und Orthostase gegenüber Ödemen, Aszites und Halsvenenstauung abgrenzen.',drug];
+  }
+  if(!vol) return ['Urin-Na über 30 mmol/l','Renale Salzverluste, Diuretika, Niereninsuffizienz und SIAD kommen infrage.','Volumenstatus, eGFR und letzte Diuretikagabe prüfen.',diu==='yes'?drug:''];
+  if(vol==='dry') return ['Renale Salzverluste prüfen','Bei Volumenmangel sprechen Urin-Na-Werte über 30 mmol/l für Diuretika, primäre Nebenniereninsuffizienz oder eine Tubulopathie.','Kalium, Cortisol und Säure-Basen-Status prüfen. Bei Erbrechen hilft Urin-Chlorid, da Bikarbonaturie das Urin-Na erhöhen kann.',drug];
+  if(vol==='wet') return ['Stauung mit erhöhtem Urin-Na','Bei Herzinsuffizienz oder Zirrhose kann Urin-Na nach Diuretikagabe hoch sein. Auch eine Niereninsuffizienz kommt infrage.','Letzte Diuretikagabe, Kreatininverlauf, Proteinurie und Stauungszeichen prüfen.',diu==='yes'?'Urin-Na nach Diuretikagabe schließt eine kardiale Ursache nicht aus.':''];
+  if(diu==='yes') return ['Diuretikaeffekt prüfen','Thiazide können dasselbe Labormuster wie ein SIAD verursachen.','Hydrochlorothiazid, Chlortalidon oder Indapamid suchen. Na-Vorwerte mit Beginn und Dosisänderungen abgleichen.','Cortisol, TSH, fT4 und eGFR mitprüfen.'];
+  return [diu==='no'?'SIAD möglich':'SIAD oder Diuretikaeffekt','Euvolämie, Urinosmolalität > 100 mOsm/kg und erhöhtes Urin-Na passen auch zu Cortisolmangel.',
+    (diu?'':'Zuerst Thiazide ausschließen. ')+'Cortisol, TSH, fT4 und eGFR prüfen. Übliche Salz- und Wasserzufuhr klären.',
+    'Häufige SIAD-Auslöser sind Schmerz, Übelkeit, Pneumonie, ZNS-Erkrankungen und SSRI.'];
+}
+const $=id=>document.getElementById(id);
+let state={};
+for(const [id,label,unit,options] of steps){
+  const block=document.createElement('div');
+  block.className='step';
+  block.id=id;
+  const heading=document.createElement('h2');
+  heading.textContent=label;
+  const badge=document.createElement('span');
+  badge.textContent=unit;
+  heading.append(badge);
+  const group=document.createElement('div');
+  group.className='choices';
+  group.setAttribute('role','group');
+  group.setAttribute('aria-label',label+' '+unit);
+  for(const [key,text] of Object.entries(options)){
+    const b=document.createElement('button');
+    b.textContent=text;
+    b.dataset.key=key;
+    b.onclick=()=>{state=choose(state,id,key);render()};
+    group.append(b);
+  }
+  block.append(heading,group);
+  $('path').append(block);
+}
+function render(){
+  const show=visible(state);
+  for(const [id] of steps){
+    $(id).hidden=!show[id];
+    for(const b of $(id).querySelectorAll('button')) b.setAttribute('aria-pressed',String(state[id]===b.dataset.key));
+  }
+  const [title,reason,next,tip]=assess(state);
+  $('title').textContent=title;
+  $('reason').textContent=reason;
+  $('next').textContent=next;
+  $('tip').hidden=!tip;
+  $('tip').textContent=tip||'';
+}
+$('reset').onclick=()=>{
+  state={};
+  for(const d of document.querySelectorAll('#na details')) d.open=false;
+  render();
+};
+render();
+</script>
+<script src="nav.js"></script>
 </body>
 </html>
