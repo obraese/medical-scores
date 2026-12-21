@@ -71,11 +71,11 @@
   </div>
   <div id="guide">
     <details>
-      <summary><span id="hint" aria-live="polite"></span> · Auswahlhilfe</summary>
+      <summary><span id="hint" aria-live="polite"></span> Auswahlhilfe</summary>
       <div id="peGuide">
-        <p>Bei LAE gibt es keine einheitlich bevorzugte Wells-Variante. Nutze das in deiner Klinik festgelegte Verfahren. Ohne lokale Vorgabe kannst du bei der klassischen zweistufigen Vorauswahl bleiben.</p>
-        <p><b>Klassisch, zweistufig</b> · Der Rechner folgt hier NICE NG158. Die Kriterien zählen 1, 1,5 oder 3 Punkte. Über 4 Punkte gilt eine LAE als wahrscheinlich.</p>
+        <p>Bei LAE gibt es keine einheitlich bevorzugte Wells-Variante. Nutze das in deiner Klinik festgelegte Verfahren. Hier ist die vereinfachte zweistufige Variante voreingestellt.</p>
         <p><b>Vereinfacht, zweistufig</b> · Die DEGAM nutzt bei Brustschmerz in der Hausarztpraxis je 1 Punkt pro Kriterium. Ab 2 Punkten gilt eine LAE als wahrscheinlich.</p>
+        <p><b>Klassisch, zweistufig</b> · Der Rechner folgt hier NICE NG158. Die Kriterien zählen 1, 1,5 oder 3 Punkte. Über 4 Punkte gilt eine LAE als wahrscheinlich.</p>
         <p><b>Klassisch, dreistufig</b> · Gleiche Punktgewichte wie klassisch zweistufig, mit niedriger, mittlerer und hoher Vortestwahrscheinlichkeit.</p>
         <p>Beispiel mit Tachykardie und früherer TVT als einzigen Kriterien: klassisch 3 Punkte, vereinfacht 2 Punkte. Das führt zu unterschiedlichen Einstufungen. Lege die Variante vor der Berechnung fest und bleibe bei ihrem Diagnosepfad.</p>
         <p><a href="https://register.awmf.org/leitlinien/detail/065-002">S2k · Tabelle 3.1</a> · <a href="https://register.awmf.org/leitlinien/detail/053-023">DEGAM · Brustschmerz</a> · <a href="https://www.nice.org.uk/guidance/ng158/chapter/recommendations">NICE · Tabelle 2</a></p>
@@ -147,17 +147,17 @@ const items = {
 };
 const variants = {
   pe: {
+    simple:["Vereinfacht · 2-stufig","0–1 unwahrscheinlich · ≥ 2 wahrscheinlich"],
     two:["Klassisch · 2-stufig","≤ 4 unwahrscheinlich · > 4 wahrscheinlich"],
-    three:["Klassisch · 3-stufig","< 2 niedrig · 2–6 mittel · > 6 hoch"],
-    simple:["Vereinfacht · 2-stufig","0–1 unwahrscheinlich · ≥ 2 wahrscheinlich"]
+    three:["Klassisch · 3-stufig","< 2 niedrig · 2–6 mittel · > 6 hoch"]
   },
   dvt: {
     two:["2-stufig","≤ 1 unwahrscheinlich · ≥ 2 wahrscheinlich"],
     three:["3-stufig","≤ 0 niedrig · 1–2 mittel · ≥ 3 hoch"]
   }
 };
-function fresh() { return {selected:new Set(), version:"two", none:false}; }
-let state = {pe:fresh(),dvt:fresh()};
+function fresh(version) { return {selected:new Set(), version, none:false}; }
+let state = {pe:fresh("simple"),dvt:fresh("two")};
 let mode = "pe";
 let output = null;
 const weight = (item,version) => version === "simple" ? 1 : item[1];
@@ -238,8 +238,8 @@ function render() {
   $("peGuide").hidden = mode !== "pe";
   $("dvtGuide").hidden = mode !== "dvt";
   const hints = mode === "pe" ? {
-    two:"Ohne lokale Vorgabe kannst du bei „Klassisch · 2-stufig“ bleiben (NICE).",
-    simple:"DEGAM · Hausarztpraxis bei Brustschmerz. Je 1 Punkt pro Kriterium.",
+    two:"Klassische Gewichtung nach NICE · 1, 1,5 oder 3 Punkte je Kriterium.",
+    simple:"Standard dieses Rechners · 1 Punkt je Kriterium.",
     three:"Gewichteter Score mit drei Stufen · nur bei entsprechendem Diagnosepfad."
   } : {
     two:"S2k-Diagnosepfad · zweistufig, TVT ab 2 Punkten wahrscheinlich.",
@@ -290,7 +290,7 @@ $("version").onchange = e=>{state[mode].version=e.target.value;render()};
 $("age").oninput = render;
 $("none").onchange = e=>{state[mode].none=e.target.checked;render()};
 $("reset").onclick = ()=>{
-  state = {pe:fresh(),dvt:fresh()};
+  state = {pe:fresh("simple"),dvt:fresh("two")};
   $("age").value = "";
   document.querySelectorAll("details").forEach(d=>d.open=false);
   display(mode);
