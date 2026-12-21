@@ -55,6 +55,7 @@
   <div class="grid">
     <section class="card">
       <h2>Ventilation <span>Body</span></h2>
+      <p class="note">Bei zwei Nachkommastellen gilt für den Z-Score<br><b>≤ −1,65</b> erniedrigt · <b>≥ +1,65</b> erhöht</p>
       <div id="vent"></div>
       <div id="volumes"></div>
       <p class="notice" id="volHint"></p>
@@ -77,7 +78,7 @@
         <div class="field"><label for="tlc">TLC-Abnahme</label>
           <select id="tlc"><option value="">Ohne Graduierung</option><option value="leicht">Leicht</option><option value="mittelgradig">Mittelgradig</option><option value="schwer">Schwer</option></select>
         </div>
-        <small class="note">Grad der TLC-Minderung nach Z-Score. Grenzen siehe unten.</small>
+        <small class="note">TLC-Z-Score bei zwei Dezimalstellen · leicht −1,65 bis −2,50 · mittelgradig −2,51 bis −4,00 · schwer unter −4,00.</small>
       </div>
 
     </section>
@@ -100,6 +101,7 @@
       <div class="field row"><label for="kco"><span>KCO<small>Transferkoeffizient</small></span></label><select id="kco"></select></div>
       <div class="field row"><label for="va"><span>Vₐ<small>Alveolarvolumen</small></span></label><select id="va"></select></div>
       <p class="notice" id="gasHint"></p>
+      <small class="note">KCO und Vₐ · z &lt; −1,645 erniedrigt · z &gt; +1,645 erhöht</small>
       <details><summary>Wie hängen DLCO, KCO und Vₐ zusammen?</summary>
         <p class="notice">DLCO = KCO × Vₐ. Bei niedrigem Vₐ kann der KCO trotz erniedrigter DLCO normal oder erhöht sein. KCO ist keine einfache Volumenkorrektur. Inspiration, Gasverteilung und Vₐ im Verhältnis zur TLC prüfen. Eine Anämie kann die DLCO senken. Für die Einordnung möglichst Hb-adjustierte Referenzwerte verwenden.</p>
       </details>
@@ -113,7 +115,7 @@
   <textarea id="manual" hidden readonly aria-label="Befund manuell kopieren"></textarea>
   <footer>
     <details><summary>Normgrenzen, Graduierung und Quellen</summary>
-      <p>LLN und ULN bezeichnen die untere und obere Normgrenze (5. und 95. Perzentil, z ≈ −1,645 und +1,645). Maßgeblich sind die Referenzwerte des Labors. Grenznahe Befunde im klinischen Kontext beurteilen.</p>
+      <p>Die untere Normgrenze (LLN) entspricht z ≈ −1,645, die obere (ULN) z ≈ +1,645. Bei zwei Nachkommastellen liegen −1,64 und +1,64 noch innerhalb der Grenzen. Für Quotienten immer den Z-Score des Quotienten ablesen. Maßgeblich sind die Referenzwerte des Labors. Grenznahe Befunde im klinischen Kontext beurteilen.</p>
       <p>TLC und DLCO · leicht erniedrigt bei −2,5 ≤ z &lt; −1,645, mittelgradig bei −4 ≤ z &lt; −2,5, schwer bei z &lt; −4. Die Stufen beschreiben die funktionelle Abweichung. Für die TLC wird die Z-Skala beschreibend verwendet.</p>
       <p>FEV₁ nach Bronchodilatation in % Soll · GOLD 1 ≥ 80 %, GOLD 2 ≥ 50 bis &lt; 80 %, GOLD 3 ≥ 30 bis &lt; 50 %, GOLD 4 &lt; 30 %.</p>
       <p>Die deutsche COPD-Leitlinie bevorzugt altersabhängige GLI-Grenzen für die Diagnostik. Der GOLD-Abschnitt verwendet das internationale Kriterium FEV₁/FVC &lt; 0,70 nach Bronchodilatation. Bei abweichenden Grenzen Befund individuell prüfen. GOLD 1–4 beschreibt die Obstruktion. Die klinischen Gruppen A, B und E werden hier nicht bestimmt.</p>
@@ -138,11 +140,11 @@ function criterion(group,id,name,subtitle,help) {
   };
   $(group).append(row);
 }
-criterion("vent","normal","Keine Obstruktion oder Restriktion","FEV₁/FVC und TLC im Normbereich","Nur auswählen, wenn beide Parameter beurteilt wurden. Eine isolierte Störung der CO-Diffusion kann dennoch vorliegen.");
-criterion("vent","obs","Obstruktion","FEV₁/FVC unter LLN","Der altersabhängige untere Grenzwert dient zur Mustererkennung. Die Obstruktion allein sichert keine COPD. Bei gleichzeitig erniedrigter TLC zusätzlich Restriktion auswählen.");
-criterion("vent","res","Restriktion","TLC unter LLN","Eine erniedrigte FVC allein reicht nicht aus. Bei Obstruktion kann eine erniedrigte FVC auch durch Air Trapping entstehen.");
-criterion("volumes","air","RV/TLC erhöht","Über ULN · mögliches Air Trapping","Eine erhöhte Residualvolumenfraktion kann für Air Trapping sprechen. Bei niedriger TLC kann auch eine überproportional erniedrigte Vitalkapazität die Quote erhöhen.");
-criterion("volumes","frc","FRC/TLC erhöht","Über ULN · relative Überblähung prüfen","Eine erhöhte funktionelle Residualkapazität im Verhältnis zur TLC zusammen mit erhöhtem RV/TLC spricht bei Obstruktion für Überblähung.");
+criterion("vent","normal","Keine Obstruktion oder Restriktion","FEV₁/FVC und TLC jeweils z ≥ −1,645","Nur auswählen, wenn beide Parameter beurteilt wurden. Eine isolierte Störung der CO-Diffusion kann dennoch vorliegen.");
+criterion("vent","obs","Obstruktion","FEV₁/FVC · z &lt; −1,645","Den Z-Score des Quotienten FEV₁/FVC ablesen. Ein erniedrigter FEV₁-Z-Score allein belegt keine Obstruktion. Die Obstruktion allein sichert keine COPD. Bei gleichzeitig erniedrigter TLC zusätzlich Restriktion auswählen.");
+criterion("vent","res","Restriktion","TLC · z &lt; −1,645","Eine erniedrigte FVC allein reicht nicht aus. Bei Obstruktion kann eine erniedrigte FVC auch durch Air Trapping entstehen.");
+criterion("volumes","air","RV/TLC erhöht","z &gt; +1,645 · mögliches Air Trapping","Den Z-Score von RV/TLC verwenden, nicht den von RV allein. Eine erhöhte Residualvolumenfraktion kann für Air Trapping sprechen. Bei niedriger TLC kann auch eine überproportional erniedrigte Vitalkapazität die Quote erhöhen.");
+criterion("volumes","frc","FRC/TLC erhöht","z &gt; +1,645 · relative Überblähung prüfen","Eine erhöhte funktionelle Residualkapazität im Verhältnis zur TLC zusammen mit erhöhtem RV/TLC spricht bei Obstruktion für Überblähung.");
 for (const id of ["kco","va"]) {
   $(id).innerHTML = '<option value="">Keine Angabe</option><option value="normal">Im Normbereich</option><option value="low">Erniedrigt</option><option value="high">Erhöht</option>';
 }
