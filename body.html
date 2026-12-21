@@ -1,276 +1,267 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" class="score-compact">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bodyplethysmographie – strukturierte Befundhilfe</title>
-
-  <link rel="stylesheet" href="style.css">
-
-  <style>
-    /* Body/Background/Grundfont kommen aus style.css */
-    h1 { font-size:22px; margin-bottom:10px; }
-    h2 { font-size:18px; margin-top:22px; }
-    .muted { font-size:13px; color:#666; margin-bottom:12px; }
-
-    /* Deine bisherigen Bausteine */
-    .item { border:1px solid #eee; border-radius:10px; padding:12px 14px; margin:12px 0; background:#fff; }
-    label { display:flex; gap:8px; align-items:flex-start; cursor:pointer; }
-    .group { margin-top:12px; }
-    .group strong { display:block; margin-bottom:6px; }
-
-    .small { font-size:13px; color:#444; }
-
-    .result {
-      margin-top:14px; padding:12px;
-      border:1px solid #eee; border-radius:10px; background:#fcfcfc;
-    }
-
-    button {
-      padding:8px 12px; border-radius:10px;
-      border:1px solid #ddd; background:#fafafa; cursor:pointer;
-    }
-    button:hover { background:#f2f2f2; }
-    .copied { color:green; font-size:13px; display:none; margin-left:8px; }
-
-    /* disabled group styling */
-    .group-disabled { opacity: 0.55; }
-    .group-disabled label { cursor: not-allowed; }
-
-    /* Card aus style.css etwas luftiger */
-    .card { padding: 20px; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Body-Interpretation · Spirometrie und CO-Diffusion</title>
+<link rel="stylesheet" href="style.css?v=compact1">
+<style>
+  #bodyForm [hidden] {display:none}
+  .grid > section {min-width:0}
+  .field {display:flex;align-items:center;gap:8px;padding:7px 4px;flex-wrap:wrap}
+  #bodyForm .field label {padding:2px 0;min-height:0;flex:1 1 105px;cursor:pointer}
+  #bodyForm .field select, #bodyForm input[type=text] {min-width:0;width:100%;height:42px;font-size:16px;background:#f7fafb;color:var(--ink);border:1px solid #d5dfe6;border-radius:10px;padding:6px 9px}
+  #bodyForm .field select {flex:1.55 1 162px;text-overflow:ellipsis}
+  .num {position:relative;flex:0 1 126px}
+  #bodyForm .num input {padding-right:46px;font-variant-numeric:tabular-nums}
+  .num span {position:absolute;right:9px;top:12px;font-size:13px;color:var(--sub);pointer-events:none}
+  #bodyForm .num input[aria-invalid=true] {border-color:#b73542}
+  .notice {font-size:13px;line-height:1.45;border-radius:9px;padding:9px 10px;margin:6px 0;background:#f1f5f8;color:#354e61}
+  .notice:empty {display:none}
+  #report.invalid {color:#902f28}
+  #goldOut {font-weight:600;color:var(--teal)}
+  #bodyForm .summary {border-left-color:var(--teal)}
+  #bodyForm .summary strong {font-size:16px}
+  #report {margin-top:3px;line-height:1.5}
+  #report.empty {color:var(--sub)}
+  .line small {margin-top:2px}
+  footer details {line-height:1.65}
+  #bodyForm a {text-underline-offset:2px}
+  @media(min-width:801px) {
+    #grading {display:grid;grid-template-columns:1fr 1fr;gap:0 6px}
+    #grading .field {display:grid;grid-template-columns:1fr;align-content:end}
+    #grading .field small {display:none}
+    #goldOut {grid-column:1/-1}
+    #bodyForm .line label {padding:6px;min-height:44px}
+    #bodyForm .line {min-height:44px}
+  }
+  @media(max-width:800px){
+    #report {max-height:14vh;overflow:auto} #bodyForm .summary:focus-within #report {max-height:26vh}
+    html.score-compact {scroll-padding-bottom:36vh}
+    #bodyForm .actions {justify-content:flex-end}
+    #bodyForm .actions button {max-width:none}
+  }
+  @media(min-width:801px) {#bodyForm .summary {position:static}}
+  @media(max-height:550px){#bodyForm .summary {position:static} #report {max-height:none}}
+</style>
 </head>
-
 <body>
-
-<div class="container">
-  <div class="card">
-
-    <h1>Bodyplethysmographie – strukturierte Befundhilfe</h1>
-    <div class="muted">
-      Strukturierte Formulierungshilfe
-    </div>
-
-    <!-- Muster -->
-    <div class="item">
-      <h2>Ventilatorisches Muster</h2>
-      <label><input type="checkbox" id="obs"> Obstruktion (FEV1/FVC oder FEV1/VCmax unter LLN)</label>
-      <label><input type="checkbox" id="res"> Restriktion (TLC unter LLN)</label>
-      <label><input type="checkbox" id="air"> Air trapping (RV/TLC über ULN)</label>
-
-      <div class="small" style="margin-top:8px;">
-        <b>Interpretation ohne LLN/ULN:</b> Z-Score &lt; −1,645 ≙ unter LLN, Z-Score &gt; +1,645 ≙ über ULN.
+<main id="bodyForm" class="container">
+  <header>
+    <div><p class="eyebrow">Lungenfunktion · Erwachsene</p><h1>Body-Interpretation</h1></div>
+    <button id="reset">Zurücksetzen</button>
+  </header>
+  <noscript>Für die Befundhilfe bitte JavaScript aktivieren.</noscript>
+  <div class="grid">
+    <section class="card">
+      <h2>Ventilation <span>Body</span></h2>
+      <div id="vent"></div>
+      <div id="volumes"></div>
+      <p class="notice" id="volHint"></p>
+      <div id="obstruct" hidden>
+        <h3>Obstruktionsgrad bei COPD</h3>
+        <div class="line"><label><input id="copd" type="checkbox"><span>COPD gesichert<small>Nach Bronchodilatation FEV₁/FVC &lt; 0,70</small></span></label></div>
+        <div id="grading" hidden>
+          <div class="field"><label for="fev"><span>FEV₁ nach Bronchodilatation</span></label>
+            <div class="num"><input id="fev" type="text" inputmode="decimal" placeholder="z. B. 58" aria-describedby="goldOut"><span>% Soll</span></div>
+          </div>
+          <div class="field"><label for="grade">GOLD-Grad</label>
+            <select id="grade"><option value="">Ohne Graduierung</option><option value="1">GOLD 1 · leicht</option><option value="2">GOLD 2 · mittelgradig</option><option value="3">GOLD 3 · schwer</option><option value="4">GOLD 4 · sehr schwer</option></select>
+          </div>
+          <p id="goldOut" class="note"></p>
+        </div>
+        <small class="note">Ohne gesicherte COPD keine GOLD-Zuordnung.</small>
       </div>
-    </div>
-
-    <!-- Schweregrade -->
-    <div class="item">
-      <h2>Schweregrade</h2>
-
-      <div class="group" id="grp_obssev">
-        <strong>Obstruktion – FEV1 (Z-Score)</strong>
-        <label><input type="radio" name="obs_sev" value=""> nicht angegeben</label>
-        <label><input type="radio" name="obs_sev" value="leicht"> leicht <span class="small">(Z −1,65 bis −2,5)</span></label>
-        <label><input type="radio" name="obs_sev" value="mittelgradig"> mittelgradig <span class="small">(Z −2,5 bis −4,0)</span></label>
-        <label><input type="radio" name="obs_sev" value="schwer"> schwer <span class="small">(Z &lt; −4,0)</span></label>
-      </div>
-
-      <div class="group" id="grp_gold">
-        <strong>Optional: GOLD (nur bei Obstruktion)</strong>
-        <label><input type="radio" name="gold" value=""> nicht angegeben</label>
-        <label><input type="radio" name="gold" value="GOLD 1"> GOLD 1 <span class="small">(FEV1 ≥ 80 %Soll)</span></label>
-        <label><input type="radio" name="gold" value="GOLD 2"> GOLD 2 <span class="small">(FEV1 50–79 %Soll)</span></label>
-        <label><input type="radio" name="gold" value="GOLD 3"> GOLD 3 <span class="small">(FEV1 30–49 %Soll)</span></label>
-        <label><input type="radio" name="gold" value="GOLD 4"> GOLD 4 <span class="small">(FEV1 &lt; 30 %Soll)</span></label>
+      <div id="restrict" hidden>
+        <h3>TLC bei Restriktion</h3>
+        <div class="field"><label for="tlc">TLC-Abnahme</label>
+          <select id="tlc"><option value="">Ohne Graduierung</option><option value="leicht">Leicht</option><option value="mittelgradig">Mittelgradig</option><option value="schwer">Schwer</option></select>
+        </div>
+        <small class="note">Grad der TLC-Minderung nach Z-Score. Grenzen siehe unten.</small>
       </div>
 
-      <div class="group" id="grp_ressev">
-        <strong>Restriktion – TLC (Z-Score)</strong>
-        <label><input type="radio" name="res_sev" value=""> nicht angegeben</label>
-        <label><input type="radio" name="res_sev" value="leicht"> leicht <span class="small">(Z −1,65 bis −2,5)</span></label>
-        <label><input type="radio" name="res_sev" value="mittelgradig"> mittelgradig <span class="small">(Z −2,5 bis −4,0)</span></label>
-        <label><input type="radio" name="res_sev" value="schwer"> schwer <span class="small">(Z &lt; −4,0)</span></label>
+    </section>
+    <section class="card">
+      <h2>CO-Diffusion <span>DLCO / TLCO</span></h2>
+      <div class="field row">
+        <label for="z"><span>DLCO-Z-Score<small>Aus dem Messprotokoll</small></span></label>
+        <div class="num"><input id="z" type="text" inputmode="text" placeholder="−2,8" aria-describedby="dlHint"><span>z</span></div>
       </div>
-
-    </div>
-
-    <!-- Ergebnis -->
-    <div class="result" id="result"><strong>Befund:</strong> —</div>
-
-    <div style="margin-top:14px;">
-      <button id="copy">Befund kopieren</button>
-      <button id="reset">Zurücksetzen</button>
-      <span class="copied" id="copied">✓ kopiert</span>
-    </div>
-
+      <div class="field"><label for="dl">DLCO</label>
+        <select id="dl">
+          <option value="">Keine Angabe</option><option value="normal">Im Normbereich</option>
+          <option value="low">Erniedrigt, ohne Grad</option><option value="mild">Leicht erniedrigt</option>
+          <option value="moderate">Mittelgradig erniedrigt</option><option value="severe">Schwer erniedrigt</option>
+          <option value="high">Erhöht</option>
+        </select>
+      </div>
+      <small id="dlHint" class="note">Z-Score eingeben oder den Befund direkt auswählen. Keine Prozentwerte ins Z-Feld eintragen.</small>
+      <div class="field row"><label for="hb">Hb-Korrektur</label><select id="hb"><option value="">Unbekannt</option><option value="yes">Berücksichtigt</option><option value="no">Nicht berücksichtigt</option></select></div>
+      <div class="field row"><label for="kco"><span>KCO<small>Transferkoeffizient</small></span></label><select id="kco"></select></div>
+      <div class="field row"><label for="va"><span>Vₐ<small>Alveolarvolumen</small></span></label><select id="va"></select></div>
+      <p class="notice" id="gasHint"></p>
+      <details><summary>Wie hängen DLCO, KCO und Vₐ zusammen?</summary>
+        <p class="notice">DLCO = KCO × Vₐ. Bei niedrigem Vₐ kann der KCO trotz erniedrigter DLCO normal oder erhöht sein. KCO ist keine einfache Volumenkorrektur. Inspiration, Gasverteilung und Vₐ im Verhältnis zur TLC prüfen. Eine Anämie kann die DLCO senken. Für die Einordnung möglichst Hb-adjustierte Referenzwerte verwenden.</p>
+      </details>
+    </section>
   </div>
-</div>
 
+  <section class="card summary" aria-label="Befundvorschau">
+    <div aria-live="polite"><strong>Befund für den Arztbrief</strong><p id="report" tabindex="0"></p></div>
+    <div class="actions"><span id="feedback" role="status"></span><button class="primary" id="copy" disabled>Befund kopieren</button></div>
+  </section>
+  <textarea id="manual" hidden readonly aria-label="Befund manuell kopieren"></textarea>
+  <footer>
+    <details><summary>Normgrenzen, Graduierung und Quellen</summary>
+      <p>LLN und ULN bezeichnen die untere und obere Normgrenze (5. und 95. Perzentil, z ≈ −1,645 und +1,645). Maßgeblich sind die Referenzwerte des Labors. Grenznahe Befunde im klinischen Kontext beurteilen.</p>
+      <p>TLC und DLCO · leicht erniedrigt bei −2,5 ≤ z &lt; −1,645, mittelgradig bei −4 ≤ z &lt; −2,5, schwer bei z &lt; −4. Die Stufen beschreiben die funktionelle Abweichung. Für die TLC wird die Z-Skala beschreibend verwendet.</p>
+      <p>FEV₁ nach Bronchodilatation in % Soll · GOLD 1 ≥ 80 %, GOLD 2 ≥ 50 bis &lt; 80 %, GOLD 3 ≥ 30 bis &lt; 50 %, GOLD 4 &lt; 30 %.</p>
+      <p>Die deutsche COPD-Leitlinie bevorzugt altersabhängige GLI-Grenzen für die Diagnostik. Der GOLD-Abschnitt verwendet das internationale Kriterium FEV₁/FVC &lt; 0,70 nach Bronchodilatation. Bei abweichenden Grenzen Befund individuell prüfen. GOLD 1–4 beschreibt die Obstruktion. Die klinischen Gruppen A, B und E werden hier nicht bestimmt.</p>
+      <p><a href="https://goldcopd.org/wp-content/uploads/2026/11/GOLD-Report-2027-FINAL-v1.1-20Nov2026_WMV.pdf#page=52">GOLD 2027 · Abb. 2.11</a> · <a href="https://register.awmf.org/leitlinien/detail/020-006">S2k COPD 2026 · E 22</a> · <a href="https://doi.org/10.1183/13993003.01499-2021">ERS/ATS 2022</a></p>
+    </details>
+    Nur ausgewählte Befunde werden übernommen. Messqualität und Referenzbereiche prüfen. Keine Speicherung.
+  </footer>
+</main>
 <script>
-function getRadio(name){
-  const r = document.querySelector(`input[name="${name}"]:checked`);
-  return r ? r.value : "";
+const $ = id => document.getElementById(id);
+function criterion(group,id,name,subtitle,help) {
+  const row = document.createElement("div");
+  row.className = "row";
+  row.innerHTML = `<div class="line"><label><input id="${id}" type="checkbox">
+    <span>${name}<small>${subtitle}</small></span></label>
+    <button class="info" aria-label="Details zu ${name}" aria-controls="${id}Help" aria-expanded="false"><span aria-hidden="true">i</span></button></div>
+    <p class="help" id="${id}Help" hidden>${help}</p>`;
+  row.querySelector("button").onclick = function () {
+    const panel = $(id+"Help");
+    panel.hidden = !panel.hidden;
+    this.setAttribute("aria-expanded",String(!panel.hidden));
+  };
+  $(group).append(row);
+}
+criterion("vent","normal","Keine Obstruktion oder Restriktion","FEV₁/FVC und TLC im Normbereich","Nur auswählen, wenn beide Parameter beurteilt wurden. Eine isolierte Störung der CO-Diffusion kann dennoch vorliegen.");
+criterion("vent","obs","Obstruktion","FEV₁/FVC unter LLN","Der altersabhängige untere Grenzwert dient zur Mustererkennung. Die Obstruktion allein sichert keine COPD. Bei gleichzeitig erniedrigter TLC zusätzlich Restriktion auswählen.");
+criterion("vent","res","Restriktion","TLC unter LLN","Eine erniedrigte FVC allein reicht nicht aus. Bei Obstruktion kann eine erniedrigte FVC auch durch Air Trapping entstehen.");
+criterion("volumes","air","RV/TLC erhöht","Über ULN · mögliches Air Trapping","Eine erhöhte Residualvolumenfraktion kann für Air Trapping sprechen. Bei niedriger TLC kann auch eine überproportional erniedrigte Vitalkapazität die Quote erhöhen.");
+criterion("volumes","frc","FRC/TLC erhöht","Über ULN · relative Überblähung prüfen","Eine erhöhte funktionelle Residualkapazität im Verhältnis zur TLC zusammen mit erhöhtem RV/TLC spricht bei Obstruktion für Überblähung.");
+for (const id of ["kco","va"]) {
+  $(id).innerHTML = '<option value="">Keine Angabe</option><option value="normal">Im Normbereich</option><option value="low">Erniedrigt</option><option value="high">Erhöht</option>';
 }
 
-/**
- * Returns a correctly declined adjective phrase for feminine nouns ("Obstruktion", "Restriktion")
- * in the context "aus <...> Obstruktion" / "aus <...> Restriktion" (dative, no article).
- *
- * Examples:
- *  - "leicht" -> "leichtgradiger"
- *  - "mittelgradig" -> "mittelgradiger"
- *  - "schwer" -> "schwerer"
- */
-function adjForFemInAus(grade){
-  if (!grade) return "";
-  if (grade === "leicht") return "leichtgradiger";
-  if (grade === "mittelgradig") return "mittelgradiger";
-  if (grade === "schwer") return "schwerer";
-  return "";
+function parse(raw) {
+  const text = raw.trim().replace("−","-").replace(",",".");
+  return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(text) ? Number(text) : NaN;
+}
+const fmt = n => n.toLocaleString("de-DE",{maximumFractionDigits:5});
+function gold(fev) {
+  return fev >= 80 ? 1 : fev >= 50 ? 2 : fev >= 30 ? 3 : 4;
+}
+function dlGrade(z) {
+  return z < -4 ? "severe" : z < -2.5 ? "moderate" : z < -1.645 ? "mild" : z > 1.645 ? "high" : "normal";
+}
+const descriptions = {normal:"im Normbereich",low:"erniedrigt",high:"erhöht",mild:"leicht erniedrigt",moderate:"mittelgradig erniedrigt",severe:"schwer erniedrigt"};
+
+function report(v) {
+  const parts = [];
+  if (v.obs || v.res || v.normal) {
+    const pattern = v.obs && v.res ? "eine kombinierte obstruktive und restriktive Ventilationsstörung"
+      : v.obs ? "eine obstruktive Ventilationsstörung"
+      : v.res ? "eine restriktive Ventilationsstörung" : "kein Hinweis auf eine obstruktive oder restriktive Ventilationsstörung";
+    const grade = v.obs && v.copd && v.grade;
+    const values = v.fev == null ? "" : ", FEV₁ postbronchodilatatorisch " + fmt(v.fev) + " % des Solls";
+    const context = grade ? " bei COPD (GOLD " + grade + values + ")" : "";
+    const label = grade && !v.res ? "eine " + ["","leichte","mittelgradige","schwere","sehr schwere"][grade] + " obstruktive Ventilationsstörung" : pattern;
+    parts.push("Es zeigte sich " + label + context + ".");
+  }
+  if (v.res && v.tlc) parts.push("Die TLC war " + v.tlc + " vermindert.");
+  if (v.air && v.frc) parts.push("RV/TLC und FRC/TLC waren erhöht" + (v.obs && !v.res ? ", vereinbar mit einer Überblähung." : "."));
+  else if (v.air) parts.push("RV/TLC war erhöht" + (v.res ? "." : ", ein möglicher Hinweis auf Air Trapping."));
+  else if (v.frc) parts.push("FRC/TLC war erhöht.");
+  if (v.dl) {
+    const hb = v.hb === "yes" ? "Hb-korrigierte " : v.hb === "no" ? "nicht Hb-korrigierte " : "";
+    parts.push("Die " + hb + "DLCO " + (v.dl === "normal" ? "lag " : "war ") + descriptions[v.dl] + (v.z == null ? "" : " (z = " + fmt(v.z) + ")") + ".");
+  }
+  for (const [key,label] of [["kco","Der KCO"],["va","Das Alveolarvolumen"]]) {
+    if (v[key]) parts.push(label + (v[key] === "normal" ? " lag " : " war ") + descriptions[v[key]] + ".");
+  }
+  return parts.join(" ");
 }
 
-/**
- * Returns a correctly declined adjective phrase for feminine nouns ("Obstruktion", "Restriktion")
- * in the context "eine <...> Obstruktion/Restriktion" (accusative with indefinite article).
- *
- * Examples:
- *  - "leicht" -> "leichtgradige"
- *  - "mittelgradig" -> "mittelgradige"
- *  - "schwer" -> "schwere"
- */
-function adjForFemWithEine(grade){
-  if (!grade) return "";
-  if (grade === "leicht") return "leichtgradige";
-  if (grade === "mittelgradig") return "mittelgradige";
-  if (grade === "schwer") return "schwere";
-  return "";
+let current = "";
+function render(changed) {
+  if (changed === "normal" && $("normal").checked) $("obs").checked = $("res").checked = false;
+  if ($("obs").checked || $("res").checked) $("normal").checked = false;
+  if (!$("obs").checked) $("copd").checked = false;
+  if (!$("copd").checked) $("fev").value = $("grade").value = "";
+  if (!$("res").checked) $("tlc").value = "";
+  $("obstruct").hidden = !$("obs").checked;
+  $("restrict").hidden = !$("res").checked;
+  $("grading").hidden = !$("copd").checked;
+  const v = {};
+  for (const key of ["normal","obs","res","air","frc","copd"]) v[key] = $(key).checked;
+  for (const key of ["tlc","hb","kco","va"]) v[key] = $(key).value;
+  const errors = [];
+  for (const key of ["fev","z"]) {
+    const raw = $(key).value.trim();
+    const num = parse(raw);
+    const valid = !raw || (key === "fev" ? num >= 1 && num <= 250 : Math.abs(num) <= 15);
+    $(key).setAttribute("aria-invalid",String(!valid));
+    if (!valid) errors.push(key === "fev" ? "FEV₁ in % Soll prüfen (1 bis 250)." : "DLCO-Z-Score prüfen (−15 bis +15). Bitte keine Prozentwerte eingeben.");
+    v[key] = valid && raw ? num : null;
+  }
+  $("grade").disabled = !!$("fev").value.trim();
+  if ($("grade").disabled || changed === "fev") $("grade").value = v.fev == null ? "" : String(gold(v.fev));
+  v.grade = Number($("grade").value);
+  $("goldOut").textContent = $("grade").disabled ? "Für manuelle Auswahl FEV₁ löschen." : "FEV₁ eingeben oder Grad aus Vorbefund auswählen.";
+  $("dl").disabled = !!$("z").value.trim();
+  if ($("dl").disabled || changed === "z") $("dl").value = v.z == null ? "" : dlGrade(v.z);
+  v.dl = $("dl").value;
+  $("dlHint").textContent = $("dl").disabled ? "Für eine manuelle Auswahl den Z-Score löschen." : "Z-Score eingeben oder den Befund direkt auswählen. Keine Prozentwerte ins Z-Feld eintragen.";
+  const hints = [];
+  if (v.dl && v.hb !== "yes") hints.push("Hb-Einfluss prüfen. Eine Anämie kann die DLCO vermindern.");
+  if (["mild","moderate","severe","low"].includes(v.dl) && ["normal","high"].includes(v.kco))
+    hints.push("Ein normaler oder erhöhter KCO hebt die verminderte DLCO nicht auf.");
+  if (v.va === "low") hints.push("Bei niedrigem Vₐ Inspiration und Gasverteilung prüfen.");
+  if (!v.dl && (v.kco || v.va)) hints.push("Ohne DLCO ist keine Gesamtbeurteilung der CO-Diffusion möglich.");
+  $("gasHint").textContent = hints.join(" ");
+  $("volHint").textContent = v.res && (v.air || v.frc) ? "Bei niedriger TLC sind erhöhte Quotienten allein kein sicherer Beleg für Air Trapping oder Überblähung." : "";
+  current = errors.length ? "" : report(v);
+  $("report").textContent = current || (errors.length ? errors.join(" ") : "Messbefunde auswählen oder DLCO-Z-Score eingeben.");
+  $("report").classList.toggle("empty",!current);
+  $("report").classList.toggle("invalid",!!errors.length);
+  $("report").scrollTop = 0;
+  $("copy").disabled = !current;
+  $("feedback").textContent = "";
+  $("manual").hidden = true;
+  $("manual").value = "";
 }
-
-function setGroupEnabled(groupId, enabled, radioName){
-  const grp = document.getElementById(groupId);
-  if (!grp) return;
-  grp.classList.toggle("group-disabled", !enabled);
-  grp.querySelectorAll('input[type="radio"]').forEach(r => {
-    r.disabled = !enabled;
+const controls = document.querySelectorAll("main input, main select");
+controls.forEach(el => el.addEventListener(el.type === "text" ? "input" : "change",()=>render(el.id)));
+$("reset").onclick = () => {
+  controls.forEach(el => {
+    if (el.type === "checkbox") el.checked = false;
+    else el.value = "";
   });
-  if (!enabled && radioName){
-    const none = grp.querySelector(`input[name="${radioName}"][value=""]`);
-    if (none) none.checked = true;
+  document.querySelectorAll("details").forEach(el => el.open = false);
+  document.querySelectorAll('.info[aria-expanded="true"]').forEach(el => el.click());
+  render();
+};
+$("copy").onclick = async () => {
+  const text = current;
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    if (text === current) $("feedback").textContent = "Kopiert";
+  } catch {
+    if (text !== current) return;
+    $("manual").hidden = false;
+    $("manual").value = text;
+    $("manual").select();
+    $("feedback").textContent = "Manuell kopieren";
   }
-}
-
-function updateEnableStates(){
-  const obs = document.getElementById("obs").checked;
-  const res = document.getElementById("res").checked;
-
-  setGroupEnabled("grp_obssev", obs, "obs_sev");
-  setGroupEnabled("grp_gold", obs, "gold");
-  setGroupEnabled("grp_ressev", res, "res_sev");
-}
-
-function build(){
-  document.getElementById("copied").style.display="none";
-
-  const obs = document.getElementById("obs").checked;
-  const res = document.getElementById("res").checked;
-  const air = document.getElementById("air").checked;
-
-  const obsSev = getRadio("obs_sev");
-  const resSev = getRadio("res_sev");
-  const gold = getRadio("gold");
-
-  let sentence = "In der Bodyplethysmographie zeigte sich ";
-
-  if (obs && res) {
-    // "aus <adj> Obstruktion und <adj> Restriktion" (dative, no article)
-    let obsPart;
-    if (obsSev) {
-      obsPart = `${adjForFemInAus(obsSev)} Obstruktion`;
-      if (gold) obsPart += ` (${gold})`;
-    } else if (gold) {
-      obsPart = `Obstruktion (${gold})`;
-    } else {
-      obsPart = "Obstruktion";
-    }
-
-    let resPart = resSev ? `${adjForFemInAus(resSev)} Restriktion` : "Restriktion";
-
-    sentence += `ein Mischmuster aus ${obsPart} und ${resPart}`;
-    if (air) sentence += " mit Hinweis auf Air trapping";
-    sentence += ".";
-  }
-  else if (obs) {
-    // "eine <adj> Obstruktion" (accusative with 'eine')
-    let obsPart;
-    if (obsSev) {
-      obsPart = `${adjForFemWithEine(obsSev)} Obstruktion`;
-      if (gold) obsPart += ` (${gold})`;
-    } else if (gold) {
-      obsPart = `Obstruktion (${gold})`;
-    } else {
-      obsPart = "Obstruktion";
-    }
-
-    sentence += `eine ${obsPart}`;
-    if (air) sentence += " mit Hinweis auf Air trapping";
-    sentence += ".";
-  }
-  else if (res) {
-    // "eine <adj> Restriktion" (accusative with 'eine')
-    let resPart = resSev ? `${adjForFemWithEine(resSev)} Restriktion` : "Restriktion";
-    sentence += `eine ${resPart}`;
-    if (air) sentence += " mit Hinweis auf Air trapping";
-    sentence += ".";
-  }
-  else {
-    if (air) {
-      sentence += "kein klares obstruktives oder restriktives Ventilationsmuster, jedoch ein Hinweis auf Air trapping.";
-    } else {
-      sentence += "kein klares obstruktives oder restriktives Ventilationsmuster.";
-    }
-  }
-
-  document.getElementById("result").innerHTML =
-    `<strong>Befund:</strong> ${sentence}`;
-
-  return sentence;
-}
-
-// Events
-document.querySelectorAll("input").forEach(i => {
-  i.addEventListener("change", () => {
-    updateEnableStates();
-    build();
-  });
-});
-
-document.getElementById("copy").addEventListener("click", ()=>{
-  const t = build();
-  navigator.clipboard.writeText(t).then(()=>{
-    document.getElementById("copied").style.display="inline";
-    setTimeout(()=>document.getElementById("copied").style.display="none",1500);
-  });
-});
-
-document.getElementById("reset").addEventListener("click", ()=>{
-  document.querySelectorAll("input").forEach(i=>i.checked=false);
-
-  document.querySelectorAll('input[type="radio"][value=""]').forEach(r => r.checked = true);
-
-  updateEnableStates();
-
-  document.getElementById("result").innerHTML="<strong>Befund:</strong> —";
-  document.getElementById("copied").style.display="none";
-});
-
-// init defaults: set "nicht angegeben" as checked for all radio groups
-document.querySelectorAll('input[type="radio"][value=""]').forEach(r => r.checked = true);
-updateEnableStates();
-build();
+};
+window.addEventListener("pageshow",()=>render());
+render();
 </script>
-
 <script src="nav.js"></script>
-
 </body>
 </html>
