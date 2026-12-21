@@ -56,6 +56,27 @@
  #hit #out{scroll-margin-top:10px}
 }
 @media(max-height:700px){#hit aside{position:static}}
+#hit #meds{scroll-margin-top:12px;line-height:1.5}
+#hit #meds h2{flex-wrap:wrap}
+#hit #meds p{margin:7px 0}
+#hit #meds summary{font-size:15px;color:var(--ink)}
+#hit #meds small{margin-left:18px}
+#hit #meds ul{padding-left:20px;margin:6px 0}
+#hit #meds .formula,#hit #meds .intro{font-size:13px;color:var(--sub)}
+#meds table{width:100%;max-width:530px;text-align:center;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#meds th,#meds td{padding:6px;border:1px solid var(--border)}
+#meds th{background:var(--soft);color:var(--teal)}
+#hit #meds .pci{padding:10px;border:1px solid #e6c992;border-radius:9px;background:#fff9ed}
+#hit .pump{max-width:615px;background:#f6fafb;border:1px solid var(--border);border-radius:11px;padding:12px;margin:10px 0}
+#hit .pump h3{margin:0;font-size:16px}
+#hit #weight{width:105px;height:40px;font-size:16px;padding:6px 8px}
+#hit #rates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#hit #rates button{font-size:15px;padding:9px 5px}
+#hit #rates small{margin:3px 0 0;color:inherit;font-size:12px}
+#hit #rate{display:block;color:#075a55;background:var(--soft);border-radius:8px;padding:10px;font-weight:700;font-size:16px}
+#hit #toPump{margin-top:10px;width:100%;color:var(--teal);background:var(--soft)}
+#hit #toPump:hover{border-color:var(--teal)}
+#hit #meds a{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -71,6 +92,7 @@
 <div id="scale"><span><strong>0–3</strong>niedrig</span><span><strong>4–5</strong>intermediär</span><span><strong>6–8</strong>hoch</span></div>
 <h2 id="verdict"></h2>
 <ul id="actions"></ul>
+<button id="toPump">Antikoagulation &amp; Perfusorrechner ↓</button>
 </section>
 <section class="card labs">
 <h2>Labor <span>optional</span></h2>
@@ -83,6 +105,63 @@
 </aside>
 </div>
 <a id="jump" href="#out"></a>
+<section class="card" id="meds" aria-label="Antikoagulation">
+<h2>Akute HIT <span>Therapiedosen · Erwachsene</span></h2>
+<p class="intro">Eine Alternative wählen. Auch bei isolierter akuter HIT therapeutisch antikoagulieren. Bei aktiver relevanter Blutung sofort individuell klären. Die folgenden Dosen gelten nicht zur Prophylaxe.</p>
+<details id="arg">
+<summary>Argatroban · i.v. <small>IMC / Intensivstation, Niereninsuffizienz · Perfusorrechner</small></summary>
+<p><b>Argatra · kein Bolus.</b> Hepatische Elimination. Keine rein renale Dosisanpassung. Bei schwerer Leberfunktionsstörung oder unkontrollierbarer Blutung kontraindiziert.</p>
+<p>Bei Herzinsuffizienz mit Stauungsleber oder Anasarka reduzierte Startdosis erwägen. ASH nennt 0,5–1,2 µg/kg/min.</p>
+<div class="pump">
+<h3>Argatroban · Start der Dauerinfusion</h3>
+<label for="weight">Gewicht (kg)<input id="weight" type="text" inputmode="decimal" autocomplete="off" placeholder="kg"></label>
+<div id="rates" role="group" aria-label="Startdosis wählen">
+<button data-dose="0.5" aria-pressed="false">0,5 µg/kg/min<small>Kritisch krank, nach Herz-OP oder Child B</small></button>
+<button data-dose="2" aria-pressed="false">2 µg/kg/min<small>Stabil, lebergesund, keine Reduktionsgründe</small></button>
+</div>
+<label><input id="strength" type="checkbox" autocomplete="off">Endkonzentration 1 mg/ml geprüft (z. B. 50 mg in 50 ml Gesamtvolumen)</label>
+<output id="rate" for="weight strength" aria-live="polite"></output>
+<p class="formula">ml/h = kg × µg/kg/min × 60 ÷ 1.000 bei 1 mg/ml. Laufrate auf maximal zwei Nachkommastellen gerundet.</p>
+</div>
+<p><b>aPTT vor Start</b> nach Abklingen der Heparinwirkung. Ziel 1,5–3 × Ausgangswert, maximal 100 s. Kontrolle bei 2 µg/kg/min nach 2 h, bei 0,5 µg/kg/min nach 4 h. Nach Dosisänderung erneut kontrollieren. Nach zwei Werten im Ziel mindestens täglich.</p>
+<a href="https://www.ethypharm.de/wp-content/uploads/2025/03/Argatra_RTU_DE-Fachinf_241016.pdf">Argatra · Fachinformation und Titration</a>
+</details>
+<details>
+<summary>Danaparoid · i.v. <small>Orgaran · Bolus und Stufeninfusion</small></summary>
+<p><b>Bolus i.v.</b> nach deutscher Fachinformation, in Danaparoid-Anti-Xa-Einheiten</p>
+<table><thead><tr><th>&lt; 55 kg</th><th>55–90 kg</th><th>&gt; 90 kg</th></tr></thead><tbody><tr><td>1.500 E</td><td>2.250 E</td><td>3.750 E</td></tr></tbody></table>
+<p><b>Anschließend</b> 400 E/h für 4 h, dann 300 E/h für 4 h, dann 150–200 E/h für 5–7 Tage.</p>
+<p>Renale Kumulation beachten. Bei Niereninsuffizienz Dosis und Monitoring mit der Hämostaseologie abstimmen. Ziel unter Erhaltung 0,5–0,8 E/ml mit Danaparoid-kalibriertem Anti-Xa-Test.</p>
+<a href="https://www.fachinfo.de/fi/pdf/003350/orgaran-r">Orgaran · Fachinformation</a>
+</details>
+<details>
+<summary>Fondaparinux · s.c. <small>Stabile Patienten · 1 × täglich · HIT off-label</small></summary>
+<p><b>Therapeutisch s.c. alle 24 h</b> bei geeigneter Nierenfunktion und üblichem Blutungsrisiko.</p>
+<table><thead><tr><th>&lt; 50 kg</th><th>50–100 kg</th><th>&gt; 100 kg</th></tr></thead><tbody><tr><td>5 mg</td><td>7,5 mg</td><td>10 mg</td></tr></tbody></table>
+<p>Bei Kreatinin-Clearance &lt; 30 ml/min kontraindiziert. Bei 30–50 ml/min Vorsicht, insbesondere über 100 kg. Lange Wirkdauer bei geplanten Eingriffen beachten.</p>
+<a href="https://www.fachinfo.de/fi/pdf/008799/arixtra-7-5-mg-0-6-ml-injektionsloesung-fertigspritze">Arixtra · Fachinformation</a>
+</details>
+<details>
+<summary>Bivalirudin · i.v. <small>Systemische HIT-Therapie und PCI getrennt</small></summary>
+<p><b>HIT außerhalb der PCI · off-label</b></p>
+<p>Bei normaler Organfunktion <b>0,15 mg/kg/h ohne Bolus</b>. Ziel-aPTT 1,5–2,5 × Ausgangswert. Bei Organinsuffizienz Dosisreduktion prüfen.</p>
+<p><b>Bivalirudin Accord</b> ist bei GFR &lt; 30 ml/min oder Dialyse kontraindiziert.</p>
+<details class="pci"><summary>Nur PCI · separates Schema</summary>
+<p>Bei Neueinleitung zur PCI ohne laufende Bivalirudintherapie <b>0,75 mg/kg i.v. als Bolus</b>, sofort gefolgt von <b>1,75 mg/kg/h</b> für mindestens die Dauer der PCI. Bei GFR 30–59 ml/min Infusion auf <b>1,4 mg/kg/h</b> reduzieren, Bolus unverändert.</p>
+<p>ACT nach 5 min prüfen. Bei STEMI Infusion bis zu 4 h nach PCI fortführen. Bei laufender Vorbehandlung oder Wechsel nach PCI Schema mit dem Herzkatheterteam festlegen.</p></details>
+<p><a href="https://www.accord-healthcare.de/sites/default/files/2023-02/Accord_Fachinformation_Bivalirudin.pdf">Bivalirudin Accord · PCI-Fachinformation</a></p>
+</details>
+<details>
+<summary>Rivaroxaban / Apixaban · oral <small>Klinisch stabil · HIT off-label</small></summary>
+<p>ASH-Dosierungsvorschläge bei normaler Organfunktion, sicherer oraler Aufnahme und üblichem Blutungsrisiko. Bei vitaler oder extremitätenbedrohender Thrombose parenteral behandeln.</p>
+<p><b>HIT mit akuter venöser Thrombose oder LE</b></p>
+<ul><li>Rivaroxaban 15 mg 2 × täglich für 21 Tage, dann 20 mg 1 × täglich. Mit einer Mahlzeit einnehmen.</li><li>Apixaban 10 mg 2 × täglich für 7 Tage, dann 5 mg 2 × täglich.</li></ul>
+<p><b>Isolierte HIT ohne Thrombose</b></p>
+<ul><li>Rivaroxaban 15 mg 2 × täglich mit einer Mahlzeit oder</li><li>Apixaban 5 mg 2 × täglich.</li></ul>
+<p>Bei isolierter HIT mindestens bis zur Erholung der Thrombozyten (meist ≥ 150 G/l). Vorbehandlung, Nieren- und Leberfunktion sowie Interaktionen vor Beginn prüfen.</p>
+</details>
+<p class="formula"><a href="https://www.hematology.org/-/media/Hematology/Files/Education/Clinicians/Guidelines-Quality/Documents/ASH_VTE_HIT_PocketGuide.pdf#page=3">ASH · Medikamentenwahl und Dosierungen</a></p>
+</section>
 <footer><a href="https://www.hematology.org/resources/clinical-practice-guidelines/venous-thromboembolism-guidelines/heparin-induced-thrombocytopenia">ASH-Leitlinie · HIT</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11665626/">4Ts-Praxishilfe 2024</a></footer>
 </main>
 <script>
@@ -210,7 +289,44 @@ $('copy').onclick=async()=>{
   $('feedback').textContent='Text manuell kopieren';
  }
 };
+// Argatroban, ausschließlich 1 mg/ml. Reine Umrechnung der ausgewählten Startdosis.
+function pumpRate(raw,dose,checked){
+ const weight=raw.trim();
+ if(!weight) return 'Gewicht eingeben.';
+ const kg=Number(weight.replace(',','.'));
+ if(!/^\d{1,3}([.,]\d{1,2})?$/.test(weight)||kg<20||kg>300)
+  return 'Gewicht prüfen. Rechenbereich 20–300 kg, maximal zwei Nachkommastellen.';
+ if(dose!=='0.5' && dose!=='2')return 'Startdosis wählen.';
+ if(!checked)return 'Endkonzentration von 1 mg/ml bestätigen.';
+ const fmt=n=>n.toLocaleString('de-DE',{maximumFractionDigits:2});
+ const rate=kg*Number(dose)*60/1000;
+ return fmt(rate)+' ml/h · '+fmt(kg)+' kg × '+fmt(Number(dose))+' µg/kg/min bei 1 mg/ml. aPTT nach '+(dose==='2'?'2':'4')+' h.';
+}
+const doses=[...$('rates').querySelectorAll('button')];
+let dose='';
+function showRate(){
+ for(const button of doses)button.setAttribute('aria-pressed',String(button.dataset.dose===dose));
+ $('rate').textContent=pumpRate($('weight').value,dose,$('strength').checked);
+}
+for(const button of doses)button.onclick=()=>{
+ dose=button.dataset.dose===dose?'':button.dataset.dose;
+ showRate();
+};
+$('weight').oninput=showRate;
+$('strength').onchange=showRate;
+function resetPump(){
+ $('weight').value='';
+ $('strength').checked=false;
+ dose='';
+ showRate();
+}
+resetPump();
+$('toPump').onclick=()=>{
+ $('arg').open=true;
+ $('meds').scrollIntoView();
+};
 $('reset').onclick=()=>{
+ resetPump();
  values.fill(null);
  results.fill('');
  for(const input of document.querySelectorAll('#criteria input'))input.checked=false;
