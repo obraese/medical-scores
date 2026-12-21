@@ -1,664 +1,286 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" class="score-compact">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Wells-Score Rechner (LAE & TVT)</title>
-
-  <!-- Global -->
-  <link rel="stylesheet" href="style.css">
-
-  <!-- Page-local (nur wells-spezifisch) -->
-  <style>
-    :root{
-      /* falls global nicht vorhanden */
-      --radius-sm: 12px;
-    }
-
-    h1 { font-size: 22px; margin: 0 0 10px; }
-    h2 { font-size: 18px; margin: 18px 0 10px; }
-
-    .muted { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
-
-    .switch {
-      display: flex; gap: 10px; flex-wrap: wrap;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      margin-bottom: 14px;
-      align-items: center;
-      background: #fcfcfc;
-    }
-    .switch label { cursor: pointer; margin-right: 10px; }
-
-    .agebox {
-      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      margin-bottom: 14px;
-      background: #fcfcfc;
-    }
-    .agebox input {
-      width: 100px;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid #ddd;
-      background: #fff;
-      font-size: 14px;
-    }
-    .agehint { font-size: 13px; color: #444; }
-    .cutoff { font-size: 13px; color: #333; }
-
-    .item {
-      border: 1px solid var(--border);
-      padding: 12px 14px;
-      border-radius: var(--radius-sm);
-      margin: 12px 0;
-      background: #fff;
-    }
-    .item label {
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-      cursor: pointer;
-    }
-    .content { flex: 1; }
-    .title { font-weight: 700; margin-bottom: 4px; }
-    .explain { font-size: 13px; color: #444; margin-left: 22px; }
-
-    .pts { color: #444; font-size: 13px; white-space: nowrap; margin-left: 10px; }
-
-    .scoreline {
-      margin-top: 16px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .score { font-size: 30px; font-weight: 800; }
-
-    .copied { font-size: 13px; color: green; }
-
-    .interpret {
-      margin-top: 8px;
-      font-size: 13px;
-      color: #333;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      background: #fcfcfc;
-    }
-    .interpret strong { margin-right: 6px; }
-
-    /* ===== Kategorieband ===== */
-    .band {
-      display: grid;
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .band-3 { grid-template-columns: repeat(3, 1fr); }
-    .band-2 { grid-template-columns: repeat(2, 1fr); }
-    @media (max-width: 800px){
-      .band-3, .band-2 { grid-template-columns: 1fr; }
-    }
-
-    .bandbox {
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      background: #fafafa;
-      font-size: 13px;
-      text-align: center;
-    }
-    .bandbox strong { display:block; margin-bottom: 4px; }
-
-    .band-active {
-      background: #eef6ff;
-      border: 2px solid #7aa7e6;
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    .hidden { display: none; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wells-Score · Lungenembolie und TVT</title>
+<link rel="stylesheet" href="style.css?v=compact1">
+<style>
+  #wells [hidden] {display:none}
+  .settings,.switch,.bar {display:flex;align-items:center;gap:12px}
+  .settings {margin-top:14px;flex-wrap:wrap}
+  .switch {padding:4px;gap:3px;border:1px solid #d6dee6;background:#e8eef2;border-radius:13px}
+  #wells .switch button {border:none;background:transparent;box-shadow:none;padding:7px 15px}
+  #wells button[aria-pressed=true] {background:var(--teal);color:white}
+  #wells .settings label {display:block;flex:none;padding:0;min-height:0;font-size:12px;color:var(--sub)}
+  .settings select,#wells #age {color:var(--ink);height:40px;font-size:16px}
+  .settings select {max-width:100%;margin-top:2px}
+  .setting {min-width:0}
+  .years {margin-left:auto}
+  #wells #age {width:86px;padding:7px 9px;margin-top:2px}
+  .grid section {min-width:0}
+  #wells .line label {padding:8px 4px;gap:9px;min-width:0}
+  .pts {margin-left:auto;white-space:nowrap;min-width:32px;text-align:right;font-size:13px;font-weight:700;color:var(--teal)}
+  .line small {margin-top:2px}
+  #wells .help {padding-left:32px}
+  .bar {justify-content:space-between;margin:0 2px 12px;flex-wrap:wrap}
+  #wells .bar label {min-height:36px;padding:3px 0;flex:none}
+  #wells .bar .note {margin:0}
+  #wells .summary {border-left-color:var(--teal)}
+  #wells .summary[data-state=possible] {border-left-color:#bc7b0a}
+  #wells .summary[data-state=definite] {border-left-color:#b73542}
+  #next {margin-top:4px}
+  #cutoff {font-weight:600;margin-top:4px}
+  #wells #ageError {color:#963323;margin:6px 0}
+  #wells footer {line-height:1.55}
+  details a {text-underline-offset:2px}
+  @media(max-width:800px){
+    #wells .settings {gap:8px;align-items:end}
+    .switch {width:100%}
+    #wells .switch button {flex:1;padding:6px 2px;font-size:14px}
+    .setting {flex:1}
+    .setting select {width:100%;font-size:14px}
+    #wells #age {width:76px}
+    #wells .bar {gap:0}
+    #wells .summary strong {font-size:16px}
+    #next,#cutoff {font-size:13px}
+    html.score-compact {scroll-padding-bottom:235px}
+  }
+  @media(max-height:570px){#wells .summary {position:static}}
+</style>
 </head>
 <body>
-
-  <div class="container">
-    <div class="card">
-
-      <h1>Wells-Score Rechner</h1>
-      <div class="muted">
-        Arbeits-/Lernhilfe ohne Speicherung. (Kopiert wird nur der Score, nicht die Empfehlung.)
-      </div>
-
-      <div class="switch">
-        <strong>Modus:</strong>
-        <label><input type="radio" name="mode" id="mode_lae" checked> Wells LAE</label>
-        <label><input type="radio" name="mode" id="mode_dvt"> Wells TVT</label>
-      </div>
-
-      <!-- Alter / D-Dimer Cutoff -->
-      <div class="agebox">
-        <strong>Alter:</strong>
-        <input type="number" id="age_years" min="0" max="120" placeholder="Jahre">
-        <span class="agehint">D-Dimer Cutoff (FEU): ≤50 J. 500 µg/L, &gt;50 J. Alter×10 µg/L</span>
-        <span style="flex:1;"></span>
-        <span class="cutoff" id="ddimer_cutoff_display"><strong>Aktueller Cutoff:</strong> 500 µg/L FEU</span>
-      </div>
-
-      <!-- ===================== WELLS LAE ===================== -->
-      <div id="section_lae">
-        <h2>Wells-Score – Lungenarterienembolie (LAE)</h2>
-
-        <div class="item">
-          <label>
-            <input type="checkbox" id="lae_dvt_signs">
-            <div class="content">
-              <div class="title">Klinische Zeichen einer TVT</div>
-              <div class="explain">Beinschwellung und Schmerz bei Palpation entlang des tiefen Venensystems.</div>
-            </div>
-            <span class="pts">Wells I: +3 | Wells II: +1</span>
-          </label>
-        </div>
-
-        <div class="item">
-          <label>
-            <input type="checkbox" id="lae_alt_less_likely">
-            <div class="content">
-              <div class="title">LAE ist wahrscheinlicher als alternative Diagnose</div>
-              <div class="explain">Klinische Gesamteinschätzung: alternative Erklärung weniger wahrscheinlich.</div>
-            </div>
-            <span class="pts">Wells I: +3 | Wells II: +1</span>
-          </label>
-        </div>
-
-        <div class="item">
-          <label>
-            <input type="checkbox" id="lae_hr">
-            <div class="content">
-              <div class="title">Herzfrequenz &gt; 100/min</div>
-              <div class="explain">Tachykardie als Risiko-/Hinweisfaktor.</div>
-            </div>
-            <span class="pts">Wells I: +1.5 | Wells II: +1</span>
-          </label>
-        </div>
-
-        <div class="item">
-          <label>
-            <input type="checkbox" id="lae_immob_surg">
-            <div class="content">
-              <div class="title">Immobilisation/Operation</div>
-              <div class="explain">Immobilisation ≥3 Tage oder größere OP in den letzten 4 Wochen.</div>
-            </div>
-            <span class="pts">Wells I: +1.5 | Wells II: +1</span>
-          </label>
-        </div>
-
-        <div class="item">
-          <label>
-            <input type="checkbox" id="lae_prev_vte">
-            <div class="content">
-              <div class="title">Frühere TVT/LAE</div>
-              <div class="explain">Z. n. venöser Thromboembolie.</div>
-            </div>
-            <span class="pts">Wells I: +1.5 | Wells II: +1</span>
-          </label>
-        </div>
-
-        <div class="item">
-          <label>
-            <input type="checkbox" id="lae_hemo">
-            <div class="content">
-              <div class="title">Hämoptyse</div>
-              <div class="explain">Bluthusten.</div>
-            </div>
-            <span class="pts">Wells I: +1 | Wells II: +1</span>
-          </label>
-        </div>
-
-        <div class="item">
-          <label>
-            <input type="checkbox" id="lae_cancer">
-            <div class="content">
-              <div class="title">Malignom</div>
-              <div class="explain">Aktive Krebserkrankung (Behandlung laufend, in den letzten 6 Monaten oder palliativ).</div>
-            </div>
-            <span class="pts">Wells I: +1 | Wells II: +1</span>
-          </label>
-        </div>
-
-        <div class="scoreline">
-          <div>Wells I (klassisch):</div>
-          <div class="score" id="lae_result_w1">0</div>
-          <button id="lae_copy_w1">Wells I (LAE) kopieren</button>
-          <span class="copied" id="lae_copied_w1" style="display:none;">✓ kopiert</span>
-
-          <span style="flex-basis:100%; height:0;"></span>
-
-          <div>Wells II (vereinfacht):</div>
-          <div class="score" id="lae_result_w2">0</div>
-          <button id="lae_copy_w2">Wells II (LAE) kopieren</button>
-          <span class="copied" id="lae_copied_w2" style="display:none;">✓ kopiert</span>
-
-          <span style="flex:1;"></span>
-          <button id="reset_lae">Zurücksetzen (LAE)</button>
-        </div>
-
-        <div class="band band-3" id="band_lae_w1">
-          <div id="lae_w1_low" class="bandbox"><strong>niedrig</strong>&lt;2</div>
-          <div id="lae_w1_mod" class="bandbox"><strong>moderat</strong>2–6</div>
-          <div id="lae_w1_high" class="bandbox"><strong>hoch</strong>&gt;6</div>
-        </div>
-
-        <div class="band band-2" id="band_lae_w2">
-          <div id="lae_w2_unlikely" class="bandbox"><strong>unwahrscheinlich</strong>0–1</div>
-          <div id="lae_w2_likely" class="bandbox"><strong>wahrscheinlich</strong>≥2</div>
-        </div>
-
-        <div class="interpret" id="lae_wells1"><strong>Wells I (3-stufig):</strong> —</div>
-        <div class="interpret" id="lae_wells2"><strong>Wells II (2-stufig, vereinfacht):</strong> —</div>
-
-        <div class="muted" style="margin-top:10px;">
-          Wells II (LAE): 1 Punkt pro Item (0–7).
-        </div>
-      </div>
-
-      <!-- ===================== WELLS DVT ===================== -->
-      <div id="section_dvt" class="hidden">
-        <h2>Wells-Score – TVT</h2>
-
-        <div class="item">
-          <label>
-            <input type="checkbox" id="dvt_cancer">
-            <div class="content">
-              <div class="title">Aktives Malignom</div>
-              <div class="explain">Behandlung laufend, innerhalb der letzten 6 Monate oder palliativ.</div>
-            </div>
-            <span class="pts">+1</span>
-          </label>
-        </div>
-
-        <div class="item">
-          <label>
-            <input type="checkbox" id="dvt_paralysis">
-            <div class="content">
-              <div class="title">Parese/Paralyse oder Gips</div>
-              <div class="explain">Paresen/Paralysen oder Immobilisation der unteren Extremität (z. B. Gips).</div>
-            </div>
-            <span class="pts">+1</span>
-          </label>
-        </div>
-
-        <div class="item">
-          <label>
-            <input type="checkbox" id="dvt_bed_surg">
-            <div class="content">
-              <div class="title">Bettruhe oder größere Operation</div>
-              <div class="explain">Bettruhe ≥3 Tage oder größere OP innerhalb der letzten 12 Wochen (mit Narkose).</div>
-            </div>
-            <span class="pts">+1</span>
-          </label>
-        </div>
-
-        <div class="item">
-          <label>
-            <input type="checkbox" id="dvt_tenderness">
-            <div class="content">
-              <div class="title">Druckschmerz entlang der tiefen Venen</div>
-              <div class="explain">Lokalisierter Druckschmerz im Verlauf des tiefen Venensystems.</div>
-            </div>
-            <span class="pts">+1</span>
-          </label>
-        </div>
-
-        <div class="item">
-          <label>
-            <input type="checkbox" id="dvt_entire_leg">
-            <div class="content">
-              <div class="title">Ganzes Bein geschwollen</div>
-              <div class="explain">Diffuse Schwellung der gesamten betroffenen Extremität.</div>
-            </div>
-            <span class="pts">+1</span>
-          </label>
-        </div>
-
-        <div class="item">
-          <label>
-            <input type="checkbox" id="dvt_calf">
-            <div class="content">
-              <div class="title">Wadenschwellung &gt; 3 cm</div>
-              <div class="explain">Vergleich 10 cm unterhalb der Tuberositas tibiae.</div>
-            </div>
-            <span class="pts">+1</span>
-          </label>
-        </div>
-
-        <div class="item">
-          <label>
-            <input type="checkbox" id="dvt_edema">
-            <div class="content">
-              <div class="title">Eindrückbares Ödem (nur symptomatisches Bein)</div>
-              <div class="explain">Pitting-Ödem, auf das betroffene Bein beschränkt.</div>
-            </div>
-            <span class="pts">+1</span>
-          </label>
-        </div>
-
-        <div class="item">
-          <label>
-            <input type="checkbox" id="dvt_collateral">
-            <div class="content">
-              <div class="title">Kollateralen oberflächlicher Venen</div>
-              <div class="explain">Nicht-variköse, sichtbare Kollateralvenen.</div>
-            </div>
-            <span class="pts">+1</span>
-          </label>
-        </div>
-
-        <div class="item">
-          <label>
-            <input type="checkbox" id="dvt_prev">
-            <div class="content">
-              <div class="title">Frühere TVT</div>
-              <div class="explain">Z. n. TVT</div>
-            </div>
-            <span class="pts">+1</span>
-          </label>
-        </div>
-
-        <div class="item">
-          <label>
-            <input type="checkbox" id="dvt_alt_dx">
-            <div class="content">
-              <div class="title">Alternative Diagnose mindestens ebenso wahrscheinlich</div>
-              <div class="explain">Z. B. Muskelfaserriss, Zellulitis, Baker-Zyste etc.</div>
-            </div>
-            <span class="pts">−2</span>
-          </label>
-        </div>
-
-        <div class="scoreline">
-          <div>Wells (TVT):</div>
-          <div class="score" id="dvt_result">0</div>
-
-          <button id="dvt_copy">Wells (TVT) kopieren</button>
-          <span class="copied" id="dvt_copied" style="display:none;">✓ kopiert</span>
-
-          <span style="flex:1;"></span>
-          <button id="reset_dvt">Zurücksetzen (TVT)</button>
-        </div>
-
-        <div class="band band-3" id="band_dvt">
-          <div id="dvt_low" class="bandbox"><strong>niedrig</strong>≤0</div>
-          <div id="dvt_mod" class="bandbox"><strong>moderat</strong>1–2</div>
-          <div id="dvt_high" class="bandbox"><strong>hoch</strong>≥3</div>
-        </div>
-
-        <div class="interpret" id="dvt_interpret"><strong>Wells (3-stufig):</strong> —</div>
-      </div>
-
+<main id="wells" class="container">
+  <header>
+    <div><p class="eyebrow">Venöse Thromboembolie · Erwachsene</p><h1>Wells-Score</h1></div>
+    <button id="reset">Zurücksetzen</button>
+  </header>
+  <noscript>Für die Berechnung bitte JavaScript aktivieren.</noscript>
+  <div class="settings">
+    <div class="switch" role="group" aria-label="Verdachtsdiagnose">
+      <button id="pe" aria-pressed="true">Lungenembolie</button>
+      <button id="dvt" aria-pressed="false">Beinvenenthrombose</button>
     </div>
+    <div class="setting"><label for="version">Auswertung</label><select id="version"></select></div>
+    <div class="years"><label for="age">Alter (Jahre)</label><input id="age" type="text" inputmode="numeric" placeholder="optional" autocomplete="off"></div>
   </div>
-
+  <p id="ageError" role="alert" hidden>Bitte 18–120 volle Jahre eingeben oder das Feld leeren.</p>
+  <div class="grid" id="criteria"></div>
+  <div class="bar">
+    <label><input type="checkbox" id="none">Kein Kriterium erfüllt</label>
+    <p class="note" id="limits"></p>
+  </div>
+  <section class="card summary" id="result" aria-label="Ergebnis">
+    <div aria-live="polite" aria-atomic="true">
+      <strong id="score">Kriterien prüfen</strong>
+      <small id="model"></small>
+      <p id="next"></p>
+      <p id="cutoff"></p>
+    </div>
+    <div class="actions">
+      <button id="short" disabled>Score kopieren</button>
+      <button class="primary" id="full" disabled>Arztbrief kopieren</button>
+    </div>
+  </section>
+  <div id="feedback" role="status"></div>
+  <textarea id="manual" hidden readonly aria-label="Text zum manuellen Kopieren"></textarea>
+  <footer>
+    <p><b>Vortestwahrscheinlichkeit</b> · Im stationären Setting nur eingeschränkt aussagekräftig. Ein niedriger Score allein schließt eine Thromboembolie nicht aus. Bei hämodynamischer Instabilität und LAE-Verdacht sofortige Notfalldiagnostik.</p>
+    <details><summary>Welche Auswertung gilt?</summary>
+      <p>Vor der Auswertung eine Variante wählen und den zugehörigen Diagnosepfad beibehalten. Der klassische LAE-Score gewichtet die Kriterien unterschiedlich. Die vereinfachte Variante zählt je einen Punkt. Der TVT-Score verwendet in beiden Varianten dieselben Punkte.</p>
+      <p>Die Hinweise beziehen sich auf hämodynamisch stabile Erwachsene bei Erstabklärung. Bei stationären Patienten ist die Aussagekraft eingeschränkt, insbesondere beim <a href="https://pubmed.ncbi.nlm.nih.gov/25985219/">TVT-Score</a>. In der Schwangerschaft oder unter laufender Antikoagulation den Standardpfad nicht ungeprüft anwenden. Bei hohem klinischem Verdacht unabhängig vom Score weiter abklären.</p>
+      <p id="follow"></p>
+    </details>
+    <details><summary>D-Dimere und Einheiten</summary>
+      <p>Nur für geeignete hochsensitive Tests mit Standardgrenze 500 µg/L FEU. Bis einschließlich 50 Jahre gilt diese Grenze, darüber Alter × 10 µg/L FEU. 500 µg/L FEU entsprechen 500 ng/mL FEU bzw. 0,50 mg/L FEU. Nicht auf DDU übertragen. Laborspezifische Vorgaben beachten.</p>
+      <p>Die Altersanpassung wurde vor allem bei ambulanten Patienten untersucht. Positive D-Dimere beweisen keine Thrombose. Bei hoher Wahrscheinlichkeit ist ein negativer Wert zum Ausschluss unzureichend.</p>
+      <p><a href="https://register.awmf.org/leitlinien/detail/065-002">S2k-Leitlinie · Tab. 2.1 und 3.1</a> · <a href="https://www.nice.org.uk/guidance/ng158">NICE NG158</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/41490105/">ADJUST-DVT</a></p>
+    </details>
+    Keine Speicherung. Beim Wechsel der Verdachtsdiagnose bleiben die jeweiligen Eingaben bis zum Zurücksetzen erhalten. Der kopierte Text enthält keine Diagnostikempfehlung.
+  </footer>
+</main>
 <script>
-function punktText(n) { return (n === 1) ? "Punkt" : "Punkte"; }
-
-function show(mode) {
-  document.getElementById("section_lae").classList.toggle("hidden", mode !== "lae");
-  document.getElementById("section_dvt").classList.toggle("hidden", mode !== "dvt");
-}
-
-/* ===== Kategorieband helpers ===== */
-function clearBand(ids) {
-  ids.forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.classList.remove("band-active");
-  });
-}
-function setBandActive(id) {
-  const el = document.getElementById(id);
-  if (el) el.classList.add("band-active");
-}
-
-function updateBand_LAE_W1(score) {
-  clearBand(["lae_w1_low","lae_w1_mod","lae_w1_high"]);
-  if (score > 6) setBandActive("lae_w1_high");
-  else if (score >= 2) setBandActive("lae_w1_mod");
-  else setBandActive("lae_w1_low");
-}
-
-function updateBand_LAE_W2(score) {
-  clearBand(["lae_w2_unlikely","lae_w2_likely"]);
-  if (score >= 2) setBandActive("lae_w2_likely");
-  else setBandActive("lae_w2_unlikely");
-}
-
-function updateBand_DVT(score) {
-  clearBand(["dvt_low","dvt_mod","dvt_high"]);
-  if (score >= 3) setBandActive("dvt_high");
-  else if (score >= 1) setBandActive("dvt_mod");
-  else setBandActive("dvt_low");
-}
-
-/* =========================
-   D-Dimer Cutoff (FEU, µg/L)
-   ≤50 J: 500
-   >50 J: Alter×10
-   ========================= */
-function getAgeYears() {
-  const v = document.getElementById("age_years").value;
-  if (v === "" || v === null) return null;
-  const n = Number(v);
-  if (!Number.isFinite(n) || n < 0 || n > 120) return null;
-  return Math.floor(n);
-}
-
-function getDdimerCutoffFEU() {
-  const age = getAgeYears();
-  if (age === null) return { cutoff: 500, text: "500 µg/L FEU (bei >50 J: Alter×10)" };
-  if (age <= 50) return { cutoff: 500, text: "500 µg/L FEU" };
-  const c = age * 10;
-  return { cutoff: c, text: `${c} µg/L FEU (altersadjustiert)` };
-}
-
-function updateCutoffDisplay() {
-  const info = getDdimerCutoffFEU();
-  document.getElementById("ddimer_cutoff_display").innerHTML =
-    `<strong>Aktueller Cutoff:</strong> ${info.text}`;
-}
-
-/* =========================
-   LAE
-   ========================= */
-function interpretLAE_WellsI_3stufig(score) {
-  if (score > 6) return "hoch (3-stufig: >6)";
-  if (score >= 2) return "moderat (3-stufig: 2–6)";
-  return "niedrig (3-stufig: <2)";
-}
-
-function interpretLAE_WellsII_2stufig_simple(scoreSimple) {
-  return (scoreSimple >= 2)
-    ? "LAE wahrscheinlich (vereinfacht: ≥2)"
-    : "LAE unwahrscheinlich (vereinfacht: 0–1)";
-}
-
-function recommendationLAE_lowModerate() {
-  const info = getDdimerCutoffFEU();
-  return `→ D-Dimer (Cutoff: ${info.text}); bei Positivität CT-Pulmonalisangiographie (CTPA).`;
-}
-
-function recommendationLAE_high() {
-  return "→ CT-Pulmonalisangiographie (CTPA) direkt. Bei negativer CTPA trotz weiter hoher klinischer Wahrscheinlichkeit: Re-Evaluation, ggf. V/Q-Szintigrafie und/oder Duplex der Beinvenen.";
-}
-
-function recommendationLAE_from_WellsI(scoreW1) {
-  if (scoreW1 > 6) return recommendationLAE_high();
-  return recommendationLAE_lowModerate();
-}
-
-function recommendationLAE_from_WellsII_simple(scoreW2) {
-  if (scoreW2 >= 2) return recommendationLAE_high();
-  return recommendationLAE_lowModerate();
-}
-
-function calcLAE_WellsI() {
-  let s = 0;
-  if (document.getElementById("lae_dvt_signs").checked) s += 3;
-  if (document.getElementById("lae_alt_less_likely").checked) s += 3;
-  if (document.getElementById("lae_hr").checked) s += 1.5;
-  if (document.getElementById("lae_immob_surg").checked) s += 1.5;
-  if (document.getElementById("lae_prev_vte").checked) s += 1.5;
-  if (document.getElementById("lae_hemo").checked) s += 1;
-  if (document.getElementById("lae_cancer").checked) s += 1;
-  return s;
-}
-
-function calcLAE_WellsII_Simple() {
-  let s = 0;
-  ["lae_dvt_signs","lae_alt_less_likely","lae_hr","lae_immob_surg","lae_prev_vte","lae_hemo","lae_cancer"]
-    .forEach(id => { if (document.getElementById(id).checked) s += 1; });
-  return s;
-}
-
-function calcLAE() {
-  const w1 = calcLAE_WellsI();
-  const w2 = calcLAE_WellsII_Simple();
-
-  document.getElementById("lae_result_w1").textContent = String(w1);
-  document.getElementById("lae_result_w2").textContent = String(w2);
-
-  updateBand_LAE_W1(w1);
-  updateBand_LAE_W2(w2);
-
-  document.getElementById("lae_wells1").innerHTML =
-    `<strong>Wells I (3-stufig):</strong> ${interpretLAE_WellsI_3stufig(w1)}. ${recommendationLAE_from_WellsI(w1)}`;
-
-  document.getElementById("lae_wells2").innerHTML =
-    `<strong>Wells II (2-stufig, vereinfacht):</strong> ${interpretLAE_WellsII_2stufig_simple(w2)}. ${recommendationLAE_from_WellsII_simple(w2)}`;
-
-  return { w1, w2 };
-}
-
-/* =========================
-   TVT
-   ========================= */
-function interpretDVT_3stufig(score) {
-  if (score >= 3) return "hoch (3-stufig: ≥3)";
-  if (score >= 1) return "moderat (3-stufig: 1–2)";
-  return "niedrig (3-stufig: ≤0)";
-}
-
-function recommendationDVT_from_3stufig(score) {
-  const info = getDdimerCutoffFEU();
-
-  if (score >= 3) {
-    return "→ hohe Vortestwahrscheinlichkeit: zeitnahe Kompressionssonografie direkt. Bei negativer Sonografie trotz weiterhin hoher klinischer Wahrscheinlichkeit: Wiederholung nach 5–7 Tagen und/oder komplette Beinvenensonografie.";
+const $ = id => document.getElementById(id);
+const fmt = value => value.toLocaleString("de-DE");
+const items = {
+  pe: [
+    ["signs",3,"Klinische TVT-Zeichen","Beinschwellung und Druckschmerz","Schwellung des Beins zusammen mit Druckschmerz im Verlauf der tiefen Venen. Die beiden Befunde zählen zusammen einmal."],
+    ["leading",3,"LAE wahrscheinlicher als andere Diagnose","","Klinisch ist eine Lungenembolie die plausibelste Erklärung. Bei gleich wahrscheinlicher Alternative keine Punkte vergeben."],
+    ["pulse",1.5,"Herzfrequenz > 100/min","","Bei genau 100/min zählt das Kriterium nicht."],
+    ["blood",1,"Hämoptysen","","Blutiger Auswurf aus den unteren Atemwegen."],
+    ["surgery",1.5,"Immobilisation oder Operation","≥ 3 Tage immobilisiert oder OP in den letzten 4 Wochen","Relevante Immobilisation über mindestens drei Tage oder kürzliche Operation. Auch bei beidem nur einmal werten."],
+    ["prior",1.5,"Frühere TVT oder LAE","","Eine oder mehrere frühere venöse Thromboembolien zählen zusammen einmal."],
+    ["cancer",1,"Aktive Tumorerkrankung","Therapie aktuell, in den letzten 6 Monaten oder palliativ","Eine lange zurückliegende, abgeschlossene Behandlung ohne aktive Erkrankung zählt nicht."]
+  ],
+  dvt: [
+    ["tender",1,"Druckschmerz entlang tiefer Venen","","Umschriebener Druckschmerz über dem tiefen Venensystem."],
+    ["leg",1,"Gesamtes Bein geschwollen","","Schwellung des gesamten symptomatischen Beins, nicht nur der Wade."],
+    ["calf",1,"Wadendifferenz ≥ 3 cm","10 cm unterhalb der Tuberositas tibiae","Beidseits auf gleicher Höhe messen. Ab 3 cm mehr Umfang auf der symptomatischen Seite ist das Kriterium erfüllt."],
+    ["edema",1,"Einseitiges eindrückbares Ödem","","Auf das symptomatische Bein begrenztes Ödem."],
+    ["collateral",1,"Oberflächliche Kollateralvenen","Keine Varizen","Prominente oberflächliche Umgehungsvenen am betroffenen Bein."],
+    ["cancer",1,"Aktive Tumorerkrankung","","Diagnose vor weniger als sechs Monaten, laufende Tumortherapie oder Palliativsituation."],
+    ["cast",1,"Parese, Paralyse oder Ruhigstellung","Betroffene untere Extremität","Ruhigstellung des Beins etwa durch gelenkübergreifenden Gips oder infolge einer Lähmung."],
+    ["surgery",1,"Bettruhe oder größere Operation","≥ 3 Tage Bettruhe oder große OP in den letzten 3 Monaten","Zeitfenster für den TVT-Score nach deutscher S2k-Leitlinie. Auch bei beidem nur einmal werten."],
+    ["prior",1,"Frühere TVT","","Anamnestisch dokumentierte tiefe Venenthrombose. Eine isolierte frühere LAE genügt hier nicht."],
+    ["alternative",-2,"Alternative Diagnose mindestens ebenso wahrscheinlich","","Bei einer gleich oder stärker plausiblen Alternative zwei Punkte abziehen, etwa bei rupturierter Baker-Zyste, Erysipel oder Muskelverletzung."]
+  ]
+};
+const variants = {
+  pe: {
+    two:["Klassisch · 2-stufig","≤ 4 unwahrscheinlich · > 4 wahrscheinlich"],
+    three:["Klassisch · 3-stufig","< 2 niedrig · 2–6 mittel · > 6 hoch"],
+    simple:["Vereinfacht · 2-stufig","0–1 unwahrscheinlich · ≥ 2 wahrscheinlich"]
+  },
+  dvt: {
+    two:["2-stufig","≤ 1 unwahrscheinlich · ≥ 2 wahrscheinlich"],
+    three:["3-stufig","≤ 0 niedrig · 1–2 mittel · ≥ 3 hoch"]
   }
-
-  return `→ niedrige/moderate Vortestwahrscheinlichkeit: D-Dimer (Cutoff: ${info.text}); bei Positivität Kompressionssonografie.`;
+};
+function fresh() { return {selected:new Set(), version:"two", none:false}; }
+let state = {pe:fresh(),dvt:fresh()};
+let mode = "pe";
+let output = null;
+const weight = (item,version) => version === "simple" ? 1 : item[1];
+function evaluate(mode,version,selected) {
+  const criteria = items[mode].filter(item=>selected.has(item[0]));
+  const total = criteria.reduce((sum,item)=>sum+weight(item,version),0);
+  let level;
+  if (version === "three") {
+    level = mode === "pe" ? (total > 6 ? 2 : total >= 2 ? 1 : 0)
+      : (total >= 3 ? 2 : total >= 1 ? 1 : 0);
+  } else {
+    level = (mode === "dvt" || version === "simple" ? total >= 2 : total > 4) ? 2 : 0;
+  }
+  const category = version === "three" ? ["niedrig","mittel","hoch"][level]
+    : level === 2 ? "wahrscheinlich" : "unwahrscheinlich";
+  return {total,level,category,criteria};
 }
-
-function calcDVT() {
-  let s = 0;
-  if (document.getElementById("dvt_cancer").checked) s += 1;
-  if (document.getElementById("dvt_paralysis").checked) s += 1;
-  if (document.getElementById("dvt_bed_surg").checked) s += 1;
-  if (document.getElementById("dvt_tenderness").checked) s += 1;
-  if (document.getElementById("dvt_entire_leg").checked) s += 1;
-  if (document.getElementById("dvt_calf").checked) s += 1;
-  if (document.getElementById("dvt_edema").checked) s += 1;
-  if (document.getElementById("dvt_collateral").checked) s += 1;
-  if (document.getElementById("dvt_prev").checked) s += 1;
-  if (document.getElementById("dvt_alt_dx").checked) s -= 2;
-
-  document.getElementById("dvt_result").textContent = String(s);
-
-  updateBand_DVT(s);
-
-  document.getElementById("dvt_interpret").innerHTML =
-    `<strong>Wells (3-stufig):</strong> ${interpretDVT_3stufig(s)}. ${recommendationDVT_from_3stufig(s)}`;
-
-  return s;
+function threshold(raw) {
+  if (!raw) return null;
+  if (!/^\d{1,3}$/.test(raw) || +raw < 18 || +raw > 120) return NaN;
+  return Math.max(500,Number(raw)*10);
 }
-
-/* =====================
-   UI / Events
-   ===================== */
-function clearCopied() {
-  document.getElementById("lae_copied_w1").style.display = "none";
-  document.getElementById("lae_copied_w2").style.display = "none";
-  document.getElementById("dvt_copied").style.display = "none";
-}
-
-function recalcAll() {
-  clearCopied();
-  updateCutoffDisplay();
-  calcLAE();
-  calcDVT();
-}
-
-document.getElementById("mode_lae").addEventListener("change", () => show("lae"));
-document.getElementById("mode_dvt").addEventListener("change", () => show("dvt"));
-
-document.querySelectorAll("input[type=checkbox]").forEach(cb => {
-  cb.addEventListener("change", recalcAll);
-});
-document.getElementById("age_years").addEventListener("input", recalcAll);
-
-// Copy buttons (nur Score)
-document.getElementById("lae_copy_w1").addEventListener("click", () => {
-  const s = Number(document.getElementById("lae_result_w1").textContent);
-  const text = `Wells-Score I (LAE): ${s} ${punktText(s)}`;
-  navigator.clipboard.writeText(text).then(() => {
-    const msg = document.getElementById("lae_copied_w1");
-    msg.style.display = "inline";
-    setTimeout(() => msg.style.display = "none", 1500);
+function display(which) {
+  mode = which;
+  const s = state[mode];
+  for (const id of ["pe","dvt"]) $(id).setAttribute("aria-pressed",String(id === mode));
+  $("version").replaceChildren(...Object.entries(variants[mode]).map(([key,[label]])=>new Option(label,key)));
+  $("version").value = s.version;
+  $("none").checked = s.none;
+  $("criteria").replaceChildren();
+  const split = mode === "pe" ? 4 : 5;
+  const groups = [items[mode].slice(0,split),items[mode].slice(split)];
+  groups.forEach((group,i)=>{
+    const card = document.createElement("section");
+    card.className = "card";
+    const title = mode === "pe" ? ["Klinische Befunde","Anamnese"] : ["Beinbefund","Anamnese und Alternativen"];
+    card.innerHTML = `<h2>${title[i]} <span id="count${i}"></span></h2>`;
+    for (const item of group) {
+      const [id,,name,hint,help] = item;
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = `<div class="line"><label><input id="item-${id}" type="checkbox">
+        <span>${name}${hint ? "<small>"+hint+"</small>" : ""}</span><span class="pts" id="pts-${id}"></span></label>
+        <button class="info" aria-label="Details zu ${name}" aria-expanded="false" aria-controls="help-${id}"><span aria-hidden="true">i</span></button></div>
+        <p id="help-${id}" class="help" hidden>${help}</p>`;
+      const box = row.querySelector("input");
+      box.checked = s.selected.has(id);
+      box.onchange = () => {
+        if (box.checked) s.selected.add(id); else s.selected.delete(id);
+        s.none = $("none").checked = false;
+        render();
+      };
+      row.querySelector("button").onclick = function(){
+        const panel = $("help-"+id);
+        panel.hidden = !panel.hidden;
+        this.setAttribute("aria-expanded",String(!panel.hidden));
+      };
+      card.append(row);
+    }
+    $("criteria").append(card);
   });
-});
-
-document.getElementById("lae_copy_w2").addEventListener("click", () => {
-  const s = Number(document.getElementById("lae_result_w2").textContent);
-  const text = `Wells-Score II (LAE): ${s} ${punktText(s)}`;
-  navigator.clipboard.writeText(text).then(() => {
-    const msg = document.getElementById("lae_copied_w2");
-    msg.style.display = "inline";
-    setTimeout(() => msg.style.display = "none", 1500);
-  });
-});
-
-document.getElementById("dvt_copy").addEventListener("click", () => {
-  const s = Number(document.getElementById("dvt_result").textContent);
-  const text = `Wells-Score (TVT): ${s} ${punktText(s)}`;
-  navigator.clipboard.writeText(text).then(() => {
-    const msg = document.getElementById("dvt_copied");
-    msg.style.display = "inline";
-    setTimeout(() => msg.style.display = "none", 1500);
-  });
-});
-
-// Reset buttons
-document.getElementById("reset_lae").addEventListener("click", () => {
-  ["lae_dvt_signs","lae_alt_less_likely","lae_hr","lae_immob_surg","lae_prev_vte","lae_hemo","lae_cancer"]
-    .forEach(id => document.getElementById(id).checked = false);
-  recalcAll();
-});
-
-document.getElementById("reset_dvt").addEventListener("click", () => {
-  ["dvt_cancer","dvt_paralysis","dvt_bed_surg","dvt_tenderness","dvt_entire_leg","dvt_calf","dvt_edema","dvt_collateral","dvt_prev","dvt_alt_dx"]
-    .forEach(id => document.getElementById(id).checked = false);
-  recalcAll();
-});
-
-// Initial
-show("lae");
-recalcAll();
+  render();
+}
+function render() {
+  const {selected,version,none} = state[mode];
+  const [label,limits] = variants[mode][version];
+  const name = mode === "pe" ? "LAE" : "TVT";
+  const {total,level,category,criteria} = evaluate(mode,version,selected);
+  for (const item of items[mode]) {
+    const points = weight(item,version);
+    $("pts-"+item[0]).textContent = (points>0 ? "+" : "−")+fmt(Math.abs(points));
+  }
+  for(const [i,card] of [...$("criteria").children].entries()) {
+    $("count"+i).textContent = card.querySelectorAll("input:checked").length+" / "+card.querySelectorAll("input").length;
+  }
+  $("limits").textContent = limits;
+  $("feedback").textContent = "";
+  $("manual").hidden = true;
+  $("manual").value = "";
+  $("none").disabled = !!selected.size;
+  const cutoff = threshold($("age").value.trim());
+  const invalid = Number.isNaN(cutoff);
+  $("ageError").hidden = !invalid;
+  $("age").setAttribute("aria-invalid",String(invalid));
+  const ready = (none || selected.size > 0) && !invalid;
+  $("short").disabled = $("full").disabled = !ready;
+  $("result").dataset.state = ready ? ["","possible","definite"][level] : "";
+  $("model").textContent = name+" · "+label;
+  $("follow").textContent = mode === "pe"
+    ? "Bei negativer CT-Pulmonalisangiographie und weiterhin hohem Verdacht Befunde erneut prüfen und ggf. weitere Bildgebung erwägen."
+    : "Bei negativer proximaler Sonografie und fortbestehendem Verdacht je nach Untersuchungsumfang eine vollständige oder erneute Kompressionssonografie veranlassen.";
+  $("next").textContent = "";
+  $("cutoff").textContent = "";
+  output = null;
+  if (!ready) {
+    $("score").textContent = invalid ? "Altersangabe prüfen" : "Kriterien prüfen";
+    $("next").textContent = invalid ? "Das Alter ist optional. Nur für Erwachsene." : "Zutreffende Befunde oder „Kein Kriterium erfüllt“ auswählen.";
+    return;
+  }
+  const points = fmt(total)+(total === 1 ? " Punkt" : " Punkte");
+  const assessment = version === "three" ? "Vortestwahrscheinlichkeit "+category : name+" "+category;
+  $("score").textContent = points+" · "+assessment;
+  const imaging = mode === "pe" ? "CT-Pulmonalisangiographie" : "Kompressionssonografie";
+  $("next").textContent = level === 2
+    ? "Direkte Bildgebung ("+imaging+"). Kein Ausschluss durch D-Dimere."
+    : "Hochsensitiver D-Dimer-Test. Bei positivem Ergebnis "+imaging+".";
+  if (level !== 2) {
+    $("cutoff").textContent = cutoff === null ? "FEU-Grenzwert bis 50 J. 500 µg/L · darüber Alter × 10 µg/L"
+      : "D-Dimer-Grenzwert · "+cutoff+" µg/L FEU ("+(cutoff/1000).toFixed(2).replace(".",",")+" mg/L FEU)";
+  }
+  const short = "Wells-Score ("+name+", "+label+"): "+points;
+  const evidence = criteria.map(([,,title])=>title).join(", ") || "Kein Kriterium erfüllt";
+  output = {short,full:short+". "+assessment+". "+(criteria.length ? "Gewertete Kriterien: " : "")+evidence+"."};
+}
+$("pe").onclick = ()=>display("pe");
+$("dvt").onclick = ()=>display("dvt");
+$("version").onchange = e=>{state[mode].version=e.target.value;render()};
+$("age").oninput = render;
+$("none").onchange = e=>{state[mode].none=e.target.checked;render()};
+$("reset").onclick = ()=>{
+  state = {pe:fresh(),dvt:fresh()};
+  $("age").value = "";
+  document.querySelectorAll("details").forEach(d=>d.open=false);
+  display(mode);
+};
+async function copy(key) {
+  const value = output;
+  if (!value) return;
+  try {
+    await navigator.clipboard.writeText(value[key]);
+    if (value === output) $("feedback").textContent = "Kopiert";
+  } catch {
+    if (value !== output) return;
+    $("manual").value = value[key];
+    $("manual").hidden = false;
+    $("manual").select();
+    $("feedback").textContent = "Bitte den markierten Text manuell kopieren.";
+  }
+}
+$("short").onclick = ()=>copy("short");
+$("full").onclick = ()=>copy("full");
+display("pe");
 </script>
-
-<!-- Navbar -->
 <script src="nav.js"></script>
 </body>
 </html>
