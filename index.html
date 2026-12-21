@@ -1,152 +1,231 @@
-<!DOCTYPE html>
-<html lang="de">
+<!doctype html>
+<html lang="de" class="score-compact">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Medical Scores</title>
-
-  <link rel="stylesheet" href="style.css">
-
-  <style>
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-top: 20px;
-    }
-
-    .score-card {
-      display: block;
-      padding: 20px;
-      border-radius: 16px;
-      background: white;
-      border: 1px solid #e5e7eb;
-      text-decoration: none;
-      color: #111827;
-      box-shadow: 0 6px 20px rgba(0,0,0,.06);
-      transition: transform .12s ease, box-shadow .12s ease;
-    }
-
-    .score-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 28px rgba(0,0,0,.08);
-    }
-
-    .score-title {
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-
-    .score-desc {
-      font-size: 14px;
-      color: #6b7280;
-    }
-
-    h1 {
-      margin-bottom: 6px;
-    }
-
-    .subtitle {
-      color: #6b7280;
-      margin-bottom: 24px;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medical Scores · Klinische Rechner</title>
+<link rel="stylesheet" href="style.css?v=compact1">
+<style>
+[hidden]{display:none!important}
+body{background:#f4f7f9;color:var(--ink)}
+.shell{width:min(1100px,100%);margin:auto;padding:0 24px}
+.top{border-bottom:1px solid #dce5eb;background:white}
+.top .shell,.brand,.intro,.tabs,.tabs button,.search,.score-card,.symbol,.star{display:flex;align-items:center}
+.top .shell,.intro{justify-content:space-between}
+.top .shell{height:60px}
+.top .brand{gap:10px;color:var(--ink);font-size:17px;letter-spacing:-.4px}
+.brand svg{color:white;background:var(--teal);border-radius:10px;padding:5px}
+.top small{color:var(--sub)}
+.intro{gap:20px;margin:26px 0 16px}
+#home h1{font-size:clamp(23px,3vw,30px);letter-spacing:-.9px;line-height:1.2}
+#home .eyebrow{margin-bottom:5px;font-size:11px}
+.search{width:37%;min-width:290px;position:relative;color:var(--sub)}
+.search svg{position:absolute;left:15px;pointer-events:none}
+#query{width:100%;padding:0 12px 0 44px;height:46px;font-size:16px;border:1px solid #d4e0e6;border-radius:13px;color:var(--ink)}
+#query::placeholder{font-size:14px;color:#597080}
+.tabs{gap:18px;border-bottom:1px solid #d9e3e8;margin-bottom:16px}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--sub);box-shadow:none;padding:8px 2px 10px;gap:7px;font-size:14px}
+.tabs button[aria-pressed=true]{color:var(--teal);border-color:var(--teal)}
+.tabs span{font-size:12px;background:#e4ebf0;padding:2px 7px;border-radius:12px}
+.tabs [aria-pressed=true] span{background:#d7eee9}
+#count{margin-left:auto;font-size:13px;color:var(--sub)}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+article{position:relative;border-radius:15px;box-shadow:0 2px 5px #16344806;background:white}
+.score-card{height:100%;min-height:110px;border:1px solid #dde6eb;border-radius:inherit;gap:13px;text-decoration:none;padding:18px 37px 18px 16px;transition:border-color .15s,box-shadow .15s}
+.score-card:hover,.score-card:focus-visible{border-color:#6caea7;box-shadow:0 4px 14px #145e5912}
+.symbol{flex:none;justify-content:center;width:44px;height:44px;border-radius:13px}
+.teal{background:#e2f4ef;color:#076962}
+.rose{background:#fce9ed;color:#b14261}
+.blue{background:#e7f2fe;color:#30699d}
+.gold{background:#fcf1de;color:#985c13}
+.violet{background:#eeeafd;color:#6652a7}
+.copy strong{display:block;font-size:16px;letter-spacing:-.3px;line-height:1.3}
+.copy span{display:block;margin-top:5px;font-size:13px;color:var(--sub);line-height:1.4}
+#home .star{position:absolute;right:2px;top:3px;justify-content:center;width:40px;height:40px;background:transparent;color:#8093a1;border:0;box-shadow:none}
+#home .star:hover,#home .star[aria-pressed=true]{color:#a76a04}
+.star[aria-pressed=true] svg{fill:#ffce62}
+#empty{text-align:center;padding:35px 12px;color:var(--sub)}
+#empty button{display:block;margin:14px auto 0;color:var(--teal)}
+#home footer{margin:20px 0;padding:14px 0 0;border-top:1px solid #dce5eb;font-size:12px;line-height:1.5}
+@media(max-width:980px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:670px){
+ .shell{padding:0 14px}.top .shell{height:51px}.top small{display:none}
+ .intro{display:block;margin:18px 0 6px}.search{margin-top:13px;width:100%;min-width:0}
+ #cards{grid-template-columns:minmax(0,1fr);gap:8px}.tabs{gap:12px;margin-bottom:11px}
+ .score-card{min-height:77px;gap:11px;padding:12px 44px 12px 12px}
+ .symbol{width:38px;height:38px;border-radius:11px}.copy strong{font-size:15px}.copy span{margin-top:3px}
+ #home .star{top:50%;margin-top:-22px;height:44px;width:44px;right:0}
+ #count{font-size:12px}
+}
+</style>
 </head>
-
 <body>
-
-  <div class="container">
-
-    <h1>Klinische Score-Rechner</h1>
-    <div class="subtitle">Interne Entscheidungsunterstützung</div>
-
-    <div class="grid">
-
-      <a class="score-card" href="cha2ds2-va.html">
-        <div class="score-title">CHA₂DS₂-VA & HAS-BLED</div>
-        <div class="score-desc">Schlaganfallrisiko bei VHF</div>
-      </a>
-
-      <a class="score-card" href="hyponatriämie.html">
-        <div class="score-title">Hyponatriämie Algorithmus</div>
-        <div class="score-desc">Differentialdiagnostik bei Hyponatriämie</div>
-      </a>
-      
-      <a class="score-card" href="qtc.html">
-        <div class="score-title">QTc-Rechner</div>
-        <div class="score-desc">QTc aus QT und HF/RR berechnen</div>
-      </a>
-      
-      <a class="score-card" href="qsofa.html">
-        <div class="score-title">qSOFA</div>
-        <div class="score-desc">Sepsis-Screening</div>
-      </a>
-      
-      <a class="score-card" href="crb65.html">
-        <div class="score-title">CRB-65</div>
-        <div class="score-desc">Risikostratifizierung bei Pneumonie</div>
-      </a>
-      
-      <a class="score-card" href="score2.html">
-        <div class="score-title">SCORE2</div>
-        <div class="score-desc">10-Jahres-CV-Risiko</div>
-      </a>
-
-      <a class="score-card" href="wells.html">
-        <div class="score-title">Wells Score</div>
-        <div class="score-desc">TVT / LAE Wahrscheinlichkeit</div>
-      </a>
-
-      <a class="score-card" href="pesi.html">
-        <div class="score-title">PESI</div>
-        <div class="score-desc">Risikostratifizierung bei LAE</div>
-      </a>
-
-      <a class="score-card" href="hit.html">
-        <div class="score-title">HIT-Abklärung</div>
-        <div class="score-desc">4T-Score & Bewertung</div>
-      </a>
-
-      <a class="score-card" href="duke.html">
-        <div class="score-title">Duke-Kriterien</div>
-        <div class="score-desc">Diagnose Endokarditis</div>
-      </a>
-
-      <a class="score-card" href="child-pugh-meld.html">
-        <div class="score-title">Child-Pugh / MELD</div>
-        <div class="score-desc">Leberfunktionsbewertung</div>
-      </a>
-
-      <a class="score-card" href="body.html">
-        <div class="score-title">Body-Interpretation</div>
-        <div class="score-desc">Labor- / Parameterinterpretation</div>
-      </a>
-
-    </div>
-
-    <div class="footer-note">
-      Nur zur klinischen Unterstützung. Keine Haftung. Letzte Aktualisierung: 2026.
-    </div>
-
+<div class="top"><div class="shell">
+  <a class="brand" href="index.html"><svg aria-hidden="true" width="33" height="33" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Medical Scores</a>
+  <small>Interne Entscheidungsunterstützung</small>
+</div></div>
+<main id="home" class="shell">
+  <div class="intro">
+    <div><p class="eyebrow">Innere Medizin</p><h1>Klinische Rechner</h1></div>
+    <div class="search" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17a7 7 0 1 1 0-14 7 7 0 0 1 0 14Zm5-2 6 6"/></svg><input type="search" id="query" placeholder="Score oder Krankheitsbild suchen" aria-label="Score oder Krankheitsbild suchen" autocomplete="off"></div>
   </div>
-
-  <script src="nav.js"></script>
+  <div class="tabs" hidden>
+    <button id="all" aria-pressed="true">Alle <span></span></button>
+    <button id="favorites" aria-pressed="false">Favoriten <span></span></button>
+    <div id="count" role="status"></div>
+  </div>
+  <div id="cards">
+    <article data-tags="bodyplethysmographie lufu copd gold dlco kco lungenfunktion pneumologie obstruktion restriktion">
+      <a class="score-card" href="body.html">
+        <span class="symbol blue"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v8m0-2-5 5m5-5 5 5M9 7C6 3 2 13 2 18c0 3 2 3 5 2l2-1q1-.5 1-3v-4M15 7c3-4 7 6 7 11 0 3-2 3-5 2l-2-1q-1-.5-1-3v-4"/></svg></span>
+        <span class="copy"><strong>Body-Interpretation</strong><span>Spirometrie, Lungenvolumina und CO-Diffusion</span></span>
+      </a>
+      <button class="star" hidden aria-pressed="false" aria-label="Body-Interpretation als Favorit"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 15 9l6.8 1-4.9 4.8 1.2 6.7-6.1-3.2-6.1 3.2 1.2-6.7L2.2 10 9 9Z"/></svg></button>
+    </article>
+    <article data-tags="cha2ds2 va chadsvasc vorhofflimmern vhf vfh af antikoagulation hasbled kardiologie">
+      <a class="score-card" href="cha2ds2-va.html">
+        <span class="symbol rose"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21S2 15 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 7-10 13-10 13ZM5 11h4l2-4 2 8 2-4h4"/></svg></span>
+        <span class="copy"><strong>CHA₂DS₂-VA &amp; HAS-BLED</strong><span>Schlaganfall- und Blutungsrisiko bei VHF</span></span>
+      </a>
+      <button class="star" hidden aria-pressed="false" aria-label="CHA₂DS₂-VA &amp; HAS-BLED als Favorit"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 15 9l6.8 1-4.9 4.8 1.2 6.7-6.1-3.2-6.1 3.2 1.2-6.7L2.2 10 9 9Z"/></svg></button>
+    </article>
+    <article data-tags="leberfunktion gastroenterologie hepatologie child pugh">
+      <a class="score-card" href="child-pugh-meld.html">
+        <span class="symbol gold"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19q-2-1-1-8 1-7 9-6l10 2q2 1 0 4l-5 4-6 1-4 3q-2 1-3 0ZM13 6q0 7-3 10m3-6 4 2"/></svg></span>
+        <span class="copy"><strong>Child-Pugh &amp; MELD</strong><span>Leberzirrhose · MELD-Na und MELD 3.0</span></span>
+      </a>
+      <button class="star" hidden aria-pressed="false" aria-label="Child-Pugh &amp; MELD als Favorit"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 15 9l6.8 1-4.9 4.8 1.2 6.7-6.1-3.2-6.1 3.2 1.2-6.7L2.2 10 9 9Z"/></svg></button>
+    </article>
+    <article data-tags="crb65 cap pneumonie lungenentzündung pneumologie infektiologie">
+      <a class="score-card" href="crb65.html">
+        <span class="symbol blue"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H4a2 2 0 0 0-2 2v4a5 5 0 0 0 10 0V5a2 2 0 0 0-2-2H9M7 14v2a6 6 0 0 0 12 0v-3m0 0a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg></span>
+        <span class="copy"><strong>CRB-65</strong><span>Schweregrad bei Pneumonie</span></span>
+      </a>
+      <button class="star" hidden aria-pressed="false" aria-label="CRB-65 als Favorit"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 15 9l6.8 1-4.9 4.8 1.2 6.7-6.1-3.2-6.1 3.2 1.2-6.7L2.2 10 9 9Z"/></svg></button>
+    </article>
+    <article data-tags="ie endokarditis herzklappen hacek blutkultur infektiologie kardiologie">
+      <a class="score-card" href="duke.html">
+        <span class="symbol rose"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21S2 15 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 7-10 13-10 13Zm-4-10 3 3 5-6"/></svg></span>
+        <span class="copy"><strong>Duke-Kriterien</strong><span>Infektiöse Endokarditis · ESC 2023</span></span>
+      </a>
+      <button class="star" hidden aria-pressed="false" aria-label="Duke-Kriterien als Favorit"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 15 9l6.8 1-4.9 4.8 1.2 6.7-6.1-3.2-6.1 3.2 1.2-6.7L2.2 10 9 9Z"/></svg></button>
+    </article>
+    <article data-tags="heparin heparininduziert thrombozytopenie argatroban pf4 perfusor 4t gerinnung hämatologie">
+      <a class="score-card" href="hit.html">
+        <span class="symbol violet"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0c0-4-5-9-7-13Zm-3 13q0 3 3 3"/></svg></span>
+        <span class="copy"><strong>HIT-Abklärung</strong><span>4Ts, Labordiagnostik und Antikoagulation</span></span>
+      </a>
+      <button class="star" hidden aria-pressed="false" aria-label="HIT-Abklärung als Favorit"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 15 9l6.8 1-4.9 4.8 1.2 6.7-6.1-3.2-6.1 3.2 1.2-6.7L2.2 10 9 9Z"/></svg></button>
+    </article>
+    <article data-tags="natrium na siadh siad osmolarität osmolalität elektrolyte hyponatriaemie nephrologie">
+      <a class="score-card" href="hyponatriämie.html">
+        <span class="symbol teal"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8m-6 0v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8m-5 3h.1m3 1h.1"/></svg></span>
+        <span class="copy"><strong>Hyponatriämie</strong><span>Differenzialdiagnostik bei niedrigem Natrium</span></span>
+      </a>
+      <button class="star" hidden aria-pressed="false" aria-label="Hyponatriämie als Favorit"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 15 9l6.8 1-4.9 4.8 1.2 6.7-6.1-3.2-6.1 3.2 1.2-6.7L2.2 10 9 9Z"/></svg></button>
+    </article>
+    <article data-tags="lae le lungenarterienembolie prognose pneumologie kardiologie">
+      <a class="score-card" href="pesi.html">
+        <span class="symbol blue"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18a10 10 0 1 1 18 0H3Zm9-4 5-6M6 13h1m5-7v1m5 6h1"/></svg></span>
+        <span class="copy"><strong>PESI &amp; sPESI</strong><span>Risikoeinschätzung bei Lungenembolie</span></span>
+      </a>
+      <button class="star" hidden aria-pressed="false" aria-label="PESI &amp; sPESI als Favorit"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 15 9l6.8 1-4.9 4.8 1.2 6.7-6.1-3.2-6.1 3.2 1.2-6.7L2.2 10 9 9Z"/></svg></button>
+    </article>
+    <article data-tags="sepsis infektiologie sofa intensivmedizin">
+      <a class="score-card" href="qsofa.html">
+        <span class="symbol teal"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg></span>
+        <span class="copy"><strong>qSOFA</strong><span>Risikoeinschätzung bei Infektionsverdacht</span></span>
+      </a>
+      <button class="star" hidden aria-pressed="false" aria-label="qSOFA als Favorit"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 15 9l6.8 1-4.9 4.8 1.2 6.7-6.1-3.2-6.1 3.2 1.2-6.7L2.2 10 9 9Z"/></svg></button>
+    </article>
+    <article data-tags="ekg bogossian bazett fridericia schenkelblock qrs herzfrequenz kardiologie">
+      <a class="score-card" href="qtc.html">
+        <span class="symbol rose"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-3 2 8 2-13 2 11 2-3h6M5 19v2h14v-2"/></svg></span>
+        <span class="copy"><strong>QTc-Rechner</strong><span>QT-Zeit mit optionaler QRS-Korrektur</span></span>
+      </a>
+      <button class="star" hidden aria-pressed="false" aria-label="QTc-Rechner als Favorit"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 15 9l6.8 1-4.9 4.8 1.2 6.7-6.1-3.2-6.1 3.2 1.2-6.7L2.2 10 9 9Z"/></svg></button>
+    </article>
+    <article data-tags="score 2 op score2-op diabetes prävention ldl kardiologie">
+      <a class="score-card" href="score2.html">
+        <span class="symbol teal"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v17h17M8 16v-4m5 4V8m5 8V4"/></svg></span>
+        <span class="copy"><strong>SCORE2</strong><span>Kardiovaskuläres 10-Jahres-Risiko</span></span>
+      </a>
+      <button class="star" hidden aria-pressed="false" aria-label="SCORE2 als Favorit"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 15 9l6.8 1-4.9 4.8 1.2 6.7-6.1-3.2-6.1 3.2 1.2-6.7L2.2 10 9 9Z"/></svg></button>
+    </article>
+    <article data-tags="lae le lungenarterienembolie tiefe venenthrombose beinvenenthrombose thrombose pneumologie kardiologie">
+      <a class="score-card" href="wells.html">
+        <span class="symbol violet"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17a7 7 0 1 1 0-14 7 7 0 0 1 0 14Zm5-2 6 6M7 10h6m-3-3v6"/></svg></span>
+        <span class="copy"><strong>Wells-Score</strong><span>Verdacht auf Lungenembolie oder TVT</span></span>
+      </a>
+      <button class="star" hidden aria-pressed="false" aria-label="Wells-Score als Favorit"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 15 9l6.8 1-4.9 4.8 1.2 6.7-6.1-3.2-6.1 3.2 1.2-6.7L2.2 10 9 9Z"/></svg></button>
+    </article>
+  </div>
+  <div id="empty" hidden><p></p><button>Alle anzeigen</button></div>
+  <footer>Nur zur klinischen Unterstützung. Keine Haftung. Letzte Aktualisierung 2026.<span id="storage"></span></footer>
+</main>
 <script>
-  document.addEventListener("DOMContentLoaded", () => {
-    const grid = document.querySelector(".grid");
-    if (!grid) return;
-
-    const cards = Array.from(grid.querySelectorAll("a.score-card"));
-
-    cards.sort((a, b) => {
-      const at = (a.querySelector(".score-title")?.textContent || "").trim();
-      const bt = (b.querySelector(".score-title")?.textContent || "").trim();
-      return at.localeCompare(bt, "de-DE", { sensitivity: "base", numeric: true });
-    });
-
-    // Re-append in sorted order
-    cards.forEach(card => grid.appendChild(card));
-  });
+'use strict';
+const $=id=>document.getElementById(id);
+const query=$('query'),cards=Array.from($('cards').children);
+const key='medical-scores.favorites.v1';
+let favorites=new Set(),onlyFavorites=false;
+function normalize(s){
+  return s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue')
+    .replace(/ß/g,'ss').normalize('NFKD').replace(/[^a-z0-9]/g,'');
+}
+function storageWarning(){
+  $('storage').textContent=' Favoriten sind nur auf dieser Seite verfügbar.';
+}
+try{
+  const saved=JSON.parse(localStorage.getItem(key)||'[]');
+  if(Array.isArray(saved)) favorites=new Set(saved);
+}catch{storageWarning()}
+const items=cards.map(card=>{
+  const id=card.querySelector('a').getAttribute('href');
+  const star=card.querySelector('button');
+  const source=card.querySelector('strong').textContent+' '+card.querySelector('.copy span').textContent+' '+card.dataset.tags;
+  const tokens=source.split(/[\s/·&-]+/).map(normalize);
+  const terms=normalize(source);
+  star.hidden=false;
+  star.onclick=()=>{
+    if(favorites.has(id))favorites.delete(id);
+    else favorites.add(id);
+    try{localStorage.setItem(key,JSON.stringify([...favorites]))}catch{storageWarning()}
+    render();
+    if(card.hidden)$('favorites').focus();
+  };
+  return {card,id,star,tokens,terms};
+});
+function render(){
+  const words=query.value.trim().split(/\s+/).map(normalize);
+  let shown=0,total=0;
+  for(const {card,id,star,tokens,terms} of items){
+    const pinned=favorites.has(id);
+    star.setAttribute('aria-pressed',String(pinned));
+    star.title=pinned?'Aus Favoriten entfernen':'Als Favorit markieren';
+    if(pinned)total++;
+    card.hidden=(onlyFavorites&&!pinned)||!words.every(w=>["na","le"].includes(w)?tokens.includes(w):terms.includes(w));
+    if(!card.hidden)shown++;
+  }
+  $('all').setAttribute('aria-pressed',String(!onlyFavorites));
+  $('favorites').setAttribute('aria-pressed',String(onlyFavorites));
+  $('all').querySelector('span').textContent=items.length;
+  $('favorites').querySelector('span').textContent=total;
+  $('count').textContent=query.value.trim()?shown+' Treffer':'';
+  $('empty').hidden=shown>0;
+  $('empty').querySelector('p').textContent=onlyFavorites&&!total
+    ?'Markiere deine häufig genutzten Rechner mit dem Stern.'
+    :onlyFavorites?'Kein passender Favorit.':'Kein passender Rechner gefunden.';
+}
+$('all').onclick=()=>{onlyFavorites=false;render()};
+$('favorites').onclick=()=>{onlyFavorites=true;render()};
+$('empty').querySelector('button').onclick=()=>{onlyFavorites=false;query.value='';render();query.focus()};
+query.oninput=render;
+window.addEventListener('pageshow',render);
+document.querySelector('.tabs').hidden=false;
+document.querySelector('.search').hidden=false;
+if(!$('storage').textContent)$('storage').textContent=' Favoriten werden in diesem Browser gespeichert.';
+render();
 </script>
 </body>
 </html>
