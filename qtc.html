@@ -1,94 +1,87 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" class="score-compact">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>QTc-Rechner mit optionaler QRS-Korrektur</title>
-
-  <!-- Global Styles / Navbar -->
-  <link rel="stylesheet" href="style.css">
-  <style>
-    .measurements input, #wide select { max-width:100%; box-sizing:border-box; }
-    #wide { margin-top:14px; }
-    #wide label { display:block; margin:10px 0 5px; font-size:14px; }
-    #wide select { width:100%; }
-    #details { line-height:1.6; margin-top:10px; font-size:14px; }
-    @media (max-width:520px) {
-      .measurements, #band { grid-template-columns:1fr !important; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QTc-Rechner mit optionaler QRS-Korrektur</title>
+<link rel="stylesheet" href="style.css?v=compact1">
+<style>
+  .grid > section { min-width:0 }
+  .field { display:flex; align-items:center; gap:8px; padding:7px 4px }
+  .field .unit { position:relative; flex:0 0 38%; max-width:166px }
+  html.score-compact .field input { width:100%; height:43px; padding:8px 46px 8px 10px; font-size:17px; font-weight:600; color:var(--ink); background:#f7fafb; font-variant-numeric:tabular-nums }
+  .unit span { position:absolute; right:10px; top:50%; transform:translateY(-50%); pointer-events:none; color:var(--sub); font-size:13px }
+  .field input::placeholder { font-size:14px; font-weight:400; color:#637789 }
+  html.score-compact .field label,html.score-compact #wide label { min-height:0; padding:3px 0; cursor:pointer }
+  .field:focus-within label { color:var(--teal) }
+  .field input:focus-visible { outline:2px solid var(--teal); outline-offset:1px }
+  #wide select { width:100%; min-width:0; height:43px; color:var(--ink); font-size:16px; text-overflow:ellipsis }
+  #wide label { margin:8px 0 3px }
+  .line small { margin-top:3px }
+  #methodNote,#wideNote { margin:12px 4px 0 }
+  #msg { margin:8px 4px 0; color:var(--sub); font-size:13px }
+  #msg[data-error="true"] { color:#9b3226 }
+  .summary .reading { display:flex; align-items:baseline; gap:7px; flex-wrap:wrap }
+  #qtc_out { font-size:32px; font-weight:750; line-height:1.15; font-variant-numeric:tabular-nums }
+  #method_out { font-size:14px; font-weight:600; color:var(--teal) }
+  #details:not(:empty) { font-weight:600; margin-top:5px }
+  #interp:not(:empty) { margin-top:4px }
+  #copied { color:var(--teal); font-weight:600 }
+  footer details { line-height:1.65 }
+  @media(max-width:800px) {
+    html.score-compact .field { padding:5px 2px }
+    .field .unit { flex-basis:40% }
+    #qtc_out { font-size:26px }
+    #method_out { font-size:13px }
+    #interp { font-size:12px }
+    html.score-compact .summary .reading { gap:5px }
+    html.score-compact { scroll-padding-bottom:235px }
+  }
+  @media(max-height:600px) { html.score-compact .summary { position:static } }
+</style>
 </head>
 <body>
-
-<div class="container">
-  <div class="card">
-    <h1>QTc-Rechner</h1>
-
-    <div class="footer-note" style="margin-top:6px;">
-      Arbeits-/Lernhilfe ohne Speicherung. Für Erwachsene. Gemessene QT eingeben, keine QTc.
-    </div>
-
-    <!-- Methode -->
-    <div class="card" style="box-shadow:none; border-radius:14px; padding:14px; border:1px solid var(--border); margin-top:14px;">
-      <div style="font-weight:700; margin-bottom:8px;">Frequenzkorrektur bei schmalem QRS</div>
-
-      <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
-        <label style="display:flex; gap:8px; align-items:center; cursor:pointer;">
-          <input type="radio" name="method" id="m_fri" checked>
-          <span><b>Fridericia</b> <span style="color:var(--muted); font-size:13px;">(bevorzugt)</span></span>
-        </label>
-
-        <label style="display:flex; gap:8px; align-items:center; cursor:pointer;">
-          <input type="radio" name="method" id="m_baz">
-          <span>Bazett</span>
-        </label>
-
-        <span style="flex:1;"></span>
-
-        <button id="resetBtn" class="navbtn" type="button" style="cursor:pointer;">Zurücksetzen</button>
+<main class="container">
+  <header>
+    <div><p class="eyebrow">EKG · Repolarisation</p><h1>QTc-Rechner</h1></div>
+    <button id="resetBtn">Zurücksetzen</button>
+  </header>
+  <noscript>Für die Berechnung bitte JavaScript aktivieren.</noscript>
+  <div class="grid">
+    <section class="card">
+      <h2>Messwerte</h2>
+      <div class="field row">
+        <label for="qt_ms"><span>QT-Intervall<small>Gemessenes QT ohne Korrektur</small></span></label>
+        <div class="unit"><input id="qt_ms" type="text" inputmode="decimal" placeholder="z. B. 420" aria-label="QT in Millisekunden"><span>ms</span></div>
       </div>
-
-      <div id="methodNote" class="footer-note" style="margin-top:10px; border:1px solid var(--border); border-radius:14px; padding:12px 14px; background:rgba(244,246,248,.7);">
-        <b>Hinweis:</b> Fridericia (QTc = QT / RR<sup>1/3</sup>) ist in vielen Settings robuster als Bazett, v. a. bei Tachy-/Bradykardie.
+      <div class="field row">
+        <label for="hr_bpm">Herzfrequenz</label>
+        <div class="unit"><input id="hr_bpm" type="text" inputmode="decimal" placeholder="z. B. 70" aria-label="Herzfrequenz pro Minute"><span>/min</span></div>
       </div>
-    </div>
-
-    <!-- Eingaben -->
-    <div class="card" style="box-shadow:none; border-radius:14px; padding:14px; border:1px solid var(--border); margin-top:14px;">
-      <div style="font-weight:700; margin-bottom:8px;">Eingaben</div>
-
-      <div class="measurements" style="display:grid; grid-template-columns: minmax(80px, 30%) minmax(0,1fr); gap:10px 12px; align-items:center;">
-        <div style="font-size:13px; color:#222;">QT</div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-          <input id="qt_ms" type="text" inputmode="decimal" placeholder="z.B. 420"
-                 style="padding:8px 10px; border:1px solid var(--border); border-radius:12px; background:#fff; width:160px;">
-          <span style="color:var(--muted); font-size:13px;">ms</span>
-        </div>
-
-        <div style="font-size:13px; color:#222;">RR</div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-          <input id="rr_s" type="text" inputmode="decimal" placeholder="z.B. 0.86"
-                 style="padding:8px 10px; border:1px solid var(--border); border-radius:12px; background:#fff; width:160px;">
-          <span style="color:var(--muted); font-size:13px;">s</span>
-          <span style="color:var(--muted); font-size:12px;">(RR = 60 / HF)</span>
-        </div>
-
-        <div style="font-size:13px; color:#222;">HF (optional)</div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-          <input id="hr_bpm" type="text" inputmode="decimal" placeholder="z.B. 70"
-                 style="padding:8px 10px; border:1px solid var(--border); border-radius:12px; background:#fff; width:160px;">
-          <span style="color:var(--muted); font-size:13px;">/min</span>
-          <button id="useHrBtn" class="navbtn" type="button" style="cursor:pointer;">RR aus HF berechnen</button>
-        </div>
-
-        <label for="qrs" style="font-size:13px;">QRS (optional)</label>
-        <div>
-          <input id="qrs" type="text" inputmode="decimal" placeholder="z. B. 160" style="width:160px;">
-          <span class="footer-note">ms</span>
-        </div>
+      <div class="field">
+        <label for="rr_s">oder RR-Intervall</label>
+        <div class="unit"><input id="rr_s" type="text" inputmode="decimal" placeholder="z. B. 0,86" aria-label="RR in Sekunden"><span>s</span></div>
       </div>
-      <div class="footer-note">Ab 120 ms wechselt die Berechnung automatisch zur QRS-Korrektur.</div>
+      <div class="field row">
+        <label for="qrs"><span>QRS-Dauer <small>Optional · Korrektur ab 120 ms</small></span></label>
+        <div class="unit"><input id="qrs" type="text" inputmode="decimal" placeholder="z. B. 160" aria-label="QRS in Millisekunden"><span>ms</span></div>
+      </div>
+    </section>
+    <section class="card">
+      <div id="standard">
+        <h2>Frequenzkorrektur</h2>
+        <div class="row"><div class="line"><label><input type="radio" name="method" id="m_fri" checked>
+          <span>Fridericia<small>QTc = QT / ∛RR</small></span></label>
+          <button class="info" aria-expanded="false" aria-controls="friHelp" aria-label="Details zu Fridericia"><span aria-hidden="true">i</span></button>
+        </div><p id="friHelp" class="help" hidden>Bei hohen und niedrigen Frequenzen oft robuster als Bazett. RR in Sekunden einsetzen.</p></div>
+        <div class="row"><div class="line"><label><input type="radio" name="method" id="m_baz">
+          <span>Bazett<small>QTc = QT / √RR</small></span></label>
+          <button class="info" aria-expanded="false" aria-controls="bazHelp" aria-label="Details zu Bazett"><span aria-hidden="true">i</span></button>
+        </div><p id="bazHelp" class="help" hidden>Bei Tachykardie kann Bazett zu hohe und bei Bradykardie zu niedrige Werte liefern.</p></div>
+        <p id="methodNote" class="note">Bei breitem QRS die QRS-Dauer eingeben. Ab 120 ms erscheint die Auswahl der Erregungsausbreitung.</p>
+      </div>
       <div id="wide" hidden>
+        <h2>QRS-Korrektur <span>≥ 120 ms</span></h2>
         <label for="pattern">Erregungsausbreitung</label>
         <select id="pattern">
           <option value="">Bitte auswählen</option>
@@ -100,56 +93,27 @@
           <option value="other">Sonstige / unklar</option>
         </select>
         <div id="sexRow" hidden>
-          <label for="sex">Geschlecht für Rautaharju (bei LSB und bifaszikulärem Block optional)</label>
-          <select id="sex">
-            <option value="">Keine Angabe</option>
-            <option value="m">Männlich</option>
-            <option value="f">Weiblich</option>
-          </select>
+          <label for="sex" id="sexLabel">Geschlecht für Rautaharju</label>
+          <select id="sex"><option value="">Keine Angabe</option><option value="m">Männlich</option><option value="f">Weiblich</option></select>
         </div>
+        <p id="wideNote" class="note"></p>
       </div>
-
-      <div role="status" id="msg" class="footer-note" style="margin-top:10px; display:none;"></div>
+      <p id="msg" role="status" hidden></p>
+    </section>
+  </div>
+  <section class="card summary" id="result" aria-label="Ergebnis">
+    <div aria-live="polite" aria-atomic="true">
+      <div class="reading"><strong id="resultLabel">QTc</strong><span id="qtc_out">—</span> ms <span id="method_out"></span></div>
+      <p id="details"></p>
+      <small id="interp"></small>
     </div>
-
-    <!-- Ergebnis -->
-    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
-      <div id="resultLabel" style="font-weight:600;">QTc:</div>
-      <div aria-live="polite" id="qtc_out" style="font-size:34px; font-weight:800;">—</div>
-      <div style="color:var(--muted); font-size:13px;">ms</div>
-
-      <span id="method_out" style="color:var(--muted); font-size:13px;"></span>
-
-      <span style="flex:1;"></span>
-
-      <button id="copyBtn" class="navbtn" type="button" style="cursor:pointer;">kopieren</button>
-      <span id="copied" style="display:none; color:green; font-size:13px;">✓ kopiert</span>
-    </div>
-
-    <div id="details"></div>
-    <!-- Band (grobe Einordnung) -->
-    <div id="band" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:12px;">
-      <div id="b_norm" style="border:1px solid var(--border); border-radius:14px; padding:10px 12px; background:#fafafa; font-size:13px; text-align:center;">
-        <strong style="display:block; margin-bottom:4px;">unauffällig</strong>
-        &lt; 450–460 ms
-      </div>
-      <div id="b_border" style="border:1px solid var(--border); border-radius:14px; padding:10px 12px; background:#fafafa; font-size:13px; text-align:center;">
-        <strong style="display:block; margin-bottom:4px;">grenzwertig</strong>
-        450–500 ms
-      </div>
-      <div id="b_long" style="border:1px solid var(--border); border-radius:14px; padding:10px 12px; background:#fafafa; font-size:13px; text-align:center;">
-        <strong style="display:block; margin-bottom:4px;">verlängert</strong>
-        ≥ 500 ms
-      </div>
-    </div>
-
-    <div id="interp" class="footer-note" style="margin-top:12px; border:1px solid var(--border); border-radius:14px; padding:12px 14px; background:rgba(244,246,248,.7);">
-      <b>Einordnung:</b> —
-    </div>
-
-    <details class="footer-note" style="line-height:1.6;">
+    <div class="actions"><span id="copied" role="status"></span><button class="primary" id="copyBtn" disabled>Ergebnis kopieren</button></div>
+  </section>
+  <textarea id="manual" hidden readonly aria-label="Ergebnis zum manuellen Kopieren"></textarea>
+  <footer>
+    <details>
       <summary style="cursor:pointer;">Formeln und Quellen</summary>
-      QT und QRS in ms, RR in s, HF = 60 / RR in Schlägen pro Minute.<br>
+      Fridericia QT / ∛RR · Bazett QT / √RR.<br>QT und QRS in ms, RR in s, HF = 60 / RR in Schlägen pro Minute.<br>
       <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7509006/">Bogossian</a> (vereinfacht) QTm = QT − 0,5 × QRS.
       Bei <a href="https://doi.org/10.1111/anec.13047">isoliertem RSB nach Alizadeh</a> QTm = QT − 0,25 × QRS.<br>
       <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7462182/">Hodges</a> addiert 1,75 × (HF − 60) zu QTm oder JT (QT − QRS).<br>
@@ -158,55 +122,16 @@
       <a href="https://pubmed.ncbi.nlm.nih.gov/33657070/">Grenzen der Verfahren</a> ·
       <a href="https://pubmed.ncbi.nlm.nih.gov/31499424/">RV-Stimulation</a>
     </details>
-    <div id="standardNote" class="footer-note" style="margin-top:12px;">
-      Formeln: <b>Fridericia</b> QTc = QT / RR<sup>1/3</sup>, <b>Bazett</b> QTc = QT / √RR (RR in Sekunden).
-      Grenzwerte sind kontextabhängig (Geschlecht, QRS-Breite, Elektrolyte, Medikamente). Bei breitem QRS ggf. JT/JTc erwägen.
-    </div>
-
-  </div>
-</div>
-
+    Für Erwachsene · Keine Speicherung. Die Einordnung hängt unter anderem von Geschlecht, QRS-Dauer, Elektrolyten und Medikation ab.
+  </footer>
+</main>
 <script>
+
   function parseNum(id) {
     const raw = (document.getElementById(id).value || "").trim().replace(",", ".");
     if (!/^(?:\d+\.?\d*|\.\d+)$/.test(raw)) return NaN;
     const v = Number(raw);
     return Number.isFinite(v) ? v : NaN;
-  }
-
-  function setMsg(html, isError) {
-    const el = document.getElementById("msg");
-    el.style.display = "block";
-    el.style.border = "1px solid " + (isError ? "#f2b8b8" : "#f1d7a6");
-    el.style.background = isError ? "#fff0f0" : "#fff7e6";
-    el.style.color = isError ? "#7a0000" : "#6b4e00";
-    el.style.borderRadius = "14px";
-    el.style.padding = "10px 12px";
-    el.innerHTML = html;
-  }
-
-  function hideMsg() {
-    const el = document.getElementById("msg");
-    el.style.display = "none";
-    el.innerHTML = "";
-  }
-
-  function clearBand() {
-    ["b_norm","b_border","b_long"].forEach(id => {
-      const el = document.getElementById(id);
-      el.style.background = "#fafafa";
-      el.style.border = "1px solid var(--border)";
-      el.style.fontWeight = "normal";
-      el.style.fontSize = "13px";
-    });
-  }
-
-  function setActive(id) {
-    const el = document.getElementById(id);
-    el.style.background = "#eef6ff";
-    el.style.border = "2px solid #7aa7e6";
-    el.style.fontWeight = "bold";
-    el.style.fontSize = "15px";
   }
 
   function getMethod() {
@@ -268,125 +193,123 @@
     const warning = pattern === "rv"
       ? "Näherung nur für rechtsventrikuläre Stimulation. Wenn möglich mit Eigenrhythmus vergleichen."
       : "Schätzwert bei breitem QRS. Wenn möglich mit einem EKG bei schmalem QRS vergleichen. Für JTc gelten eigene Referenzwerte.";
-    byId("interp").textContent = warning + " Keine automatische Einstufung des Torsadenrisikos.";
+    byId("wideNote").textContent = (["lsb","bi"].includes(pattern) && !sex ? "Für Rautaharju Geschlecht ergänzen. " : "") + warning;
+    byId("interp").textContent = "Keine automatische Einstufung des Torsadenrisikos.";
     const morphology = byId("pattern").selectedOptions[0].textContent;
-    window.__qtc_last = { qtc: Math.round(value), method: method + ", " + morphology + ", Schätzwert" };
+    last = { qtc: Math.round(value), method: method + ", " + morphology + ", Schätzwert" };
     byId("copyBtn").disabled = false;
   }
 
-  function calc() {
-    window.__qtc_last = null;
-    byId("copyBtn").disabled = true;
-    byId("copied").style.display = "none";
-    byId("qtc_out").textContent = "—";
-    byId("method_out").textContent = "";
-    byId("details").textContent = "";
-    byId("interp").textContent = "—";
-    hideMsg();
-    clearBand();
 
+  let last = null;
+  let rateSource = "hr_bpm";
+  const values = ["qt_ms","hr_bpm","rr_s","qrs"];
+  function setMsg(message, error=false) {
+    byId("msg").textContent = message;
+    byId("msg").dataset.error = String(error);
+    byId("msg").hidden = false;
+  }
+
+  // Only use the manually edited value in calculations, never the rounded conversion.
+  function syncRate() {
+    const hrInput = rateSource === "hr_bpm";
+    const target = byId(hrInput ? "rr_s" : "hr_bpm");
+    const rate = parseNum(rateSource);
+    const rr = hrInput ? 60 / rate : rate;
+    target.value = rr >= 0.3 && rr <= 2.5
+      ? (60 / rate).toLocaleString("de-DE",{maximumFractionDigits:hrInput ? 3 : 1}) : "";
+  }
+
+  function calc() {
+    last = null;
+    byId("manual").hidden = true;
+    byId("manual").value = "";
+    byId("copyBtn").disabled = true;
+    byId("msg").hidden = true;
+    byId("result").dataset.state = "";
+    for (const id of ["copied","details","interp","method_out"]) byId(id).textContent = "";
+    byId("qtc_out").textContent = "—";
     const qt = parseNum("qt_ms");
     const qrs = parseNum("qrs");
     const wide = qrs >= 120;
     const pattern = byId("pattern").value;
+    const required = ["rsb","ivcd"].includes(pattern);
     byId("wide").hidden = !wide;
-    byId("sexRow").hidden = !["lsb", "rsb", "bi", "ivcd"].includes(pattern);
-    byId("band").style.display = wide ? "none" : "grid";
-    byId("standardNote").hidden = wide;
-    byId("methodNote").hidden = wide;
-    byId("m_fri").disabled = byId("m_baz").disabled = wide;
-    byId("resultLabel").textContent = wide ? "QTc (geschätzt):" : "QTc:";
-    if (!["qt_ms", "rr_s", "hr_bpm", "qrs"].some(filled)) return;
+    byId("standard").hidden = wide;
+    byId("sexRow").hidden = !["lsb","bi","rsb","ivcd"].includes(pattern);
+    byId("sexLabel").textContent = "Geschlecht für Rautaharju" + (required ? "" : " (optional)");
+    byId("wideNote").textContent = ({
+      lsb:"Bogossian + Hodges · Mit Geschlechtsangabe zusätzlich Rautaharju.",
+      bi:"Bogossian + Hodges · Mit Geschlechtsangabe zusätzlich Rautaharju.",
+      rsb:"Rautaharju · Als Vergleich wird Alizadeh + Hodges berechnet.",
+      ivcd:"Rautaharju berücksichtigt Herzfrequenz, QRS-Dauer und Geschlecht.",
+      rv:"Bogossian + Hodges als Näherung bei rechtsventrikulärer Stimulation."
+    })[pattern] || "";
+    byId("resultLabel").textContent = wide ? "QTc (geschätzt)" : "QTc";
+    if (!values.some(filled)) return;
+    if (!filled("qt_ms")) return setMsg("Bitte das gemessene QT-Intervall eingeben.");
     if (!(qt >= 200 && qt <= 800)) return setMsg("Bitte QT in ms prüfen (200–800).", true);
-    if (filled("qrs") && !(qrs >= 40 && qrs <= 300 && qrs < qt)) {
+    if (filled("qrs") && !(qrs >= 40 && qrs <= 300 && qrs < qt))
       return setMsg("QRS muss zwischen 40 und 300 ms liegen und kürzer als QT sein.", true);
-    }
-    const hr = parseNum("hr_bpm");
-    const rr = filled("rr_s") && !byId("rr_s").dataset.fromHr ? parseNum("rr_s") : 60 / hr;
+    if (!filled(rateSource)) return setMsg("Bitte Herzfrequenz oder RR-Intervall eingeben.");
+    const rr = rateSource === "rr_s" ? parseNum("rr_s") : 60 / parseNum("hr_bpm");
     if (!(rr >= 0.3 && rr <= 2.5)) return setMsg("RR in Sekunden (0,3–2,5) oder HF (24–200/min) prüfen.", true);
     if (wide) return showWide(qt, rr, qrs, pattern, byId("sex").value);
 
-    byId("copyBtn").disabled = false;
     const method = getMethod();
-    const qtc = qtcFrom(qt, rr, method);
-    const qtcRounded = Math.round(qtc);
-
-    document.getElementById("qtc_out").textContent = String(qtcRounded);
-    document.getElementById("method_out").textContent =
-      method === "fridericia" ? "Fridericia" : "Bazett";
-
-    clearBand();
-    const cls = classify(qtcRounded);
-    if (cls.band) setActive(cls.band);
-
-    const rrTxt = rr.toFixed(2) + " s" + (Number.isFinite(hr) && hr > 0 ? ` (HF ${Math.round(hr)}/min)` : "");
-    const methTxt = (method === "fridericia")
-      ? "Fridericia ist bei Tachy-/Bradykardie oft robuster als Bazett."
-      : "Bazett kann bei hoher/niedriger HF eher über-/unterkorrigieren – Fridericia ist häufig vorzuziehen.";
-
-    document.getElementById("interp").innerHTML =
-      `<b>Einordnung:</b> ${cls.txt}. ` +
-      `Berechnet mit <b>${method === "fridericia" ? "Fridericia" : "Bazett"}</b> aus QT ${Math.round(qt)} ms und RR ${rrTxt}. ` +
-      `<span style="color:var(--muted);">${methTxt}</span>`;
-
-    window.__qtc_last = { qtc: qtcRounded, method: (method === "fridericia" ? "Fridericia" : "Bazett") };
+    const qtc = Math.round(qtcFrom(qt, rr, method));
+    const cls = classify(qtc);
+    last = { qtc, method:method === "fridericia" ? "Fridericia" : "Bazett" };
+    byId("qtc_out").textContent = String(qtc);
+    byId("method_out").textContent = last.method;
+    byId("interp").textContent = "Grobe Einordnung · " + cls.txt + " · ohne QRS-Korrektur";
+    byId("result").dataset.state = ({b_border:"possible",b_long:"definite"})[cls.band] || "";
+    byId("copyBtn").disabled = false;
   }
 
-  // Buttons
-  document.getElementById("useHrBtn").addEventListener("click", () => {
-    const hr = parseNum("hr_bpm");
-    if (!(hr >= 24 && hr <= 200)) {
-      setMsg("<b>Fehler:</b> Bitte eine Herzfrequenz von 24–200/min eingeben.", true);
-      return;
-    }
-    const rr = 60 / hr;
-    byId("rr_s").dataset.fromHr = "1";
-    byId("rr_s").value = rr.toFixed(3);
-    calc();
+  document.querySelectorAll(".info").forEach(button => button.onclick = () => {
+    const panel = byId(button.getAttribute("aria-controls"));
+    panel.hidden = !panel.hidden;
+    button.setAttribute("aria-expanded", String(!panel.hidden));
   });
-
-  document.getElementById("resetBtn").addEventListener("click", () => {
-    for (const id of ["qrs", "pattern", "sex", "qt_ms"]) byId(id).value = "";
-    delete byId("rr_s").dataset.fromHr;
-    document.getElementById("rr_s").value = "";
-    document.getElementById("hr_bpm").value = "";
-    document.getElementById("m_fri").checked = true;
-    document.getElementById("copied").style.display = "none";
-    hideMsg();
-    calc();
-  });
-
-  document.getElementById("copyBtn").addEventListener("click", () => {
-    const r = window.__qtc_last;
-    if (!r || !Number.isFinite(r.qtc)) return;
-    const text = `QTc (${r.method}): ${r.qtc} ms`;
-    navigator.clipboard.writeText(text).then(() => {
-      if (window.__qtc_last !== r) return;
-      const msg = document.getElementById("copied");
-      msg.style.display = "inline";
-      setTimeout(() => msg.style.display = "none", 1500);
-    })?.catch(() => setMsg("Kopieren fehlgeschlagen. Bitte Wert manuell übernehmen.", true));
-  });
-
-  // Die zuletzt bearbeitete Frequenzangabe ist maßgeblich.
-  for (const id of ["qt_ms", "rr_s", "hr_bpm", "qrs"]) {
-    byId(id).addEventListener("input", () => {
+  for (const id of values) {
+    byId(id).oninput = () => {
       if (id === "rr_s" || id === "hr_bpm") {
-        delete byId("rr_s").dataset.fromHr;
-        byId(id === "rr_s" ? "hr_bpm" : "rr_s").value = "";
+        rateSource = id;
+        syncRate();
       }
-      if (id === "qrs" && !(parseNum("qrs") >= 120)) {
+      if (id === "qrs" && !(parseNum("qrs") >= 120))
         byId("pattern").value = byId("sex").value = "";
-      }
       calc();
-    });
+    };
   }
-  for (const id of ["m_fri", "m_baz", "pattern", "sex"]) byId(id).addEventListener("change", calc);
-
-  // Initial
+  for (const id of ["m_fri","m_baz","pattern","sex"]) byId(id).onchange = calc;
+  byId("resetBtn").onclick = () => {
+    for (const id of [...values,"pattern","sex"]) byId(id).value = "";
+    rateSource = "hr_bpm";
+    byId("m_fri").checked = true;
+    document.querySelectorAll('.info[aria-expanded="true"]').forEach(button => button.click());
+    document.querySelectorAll("details").forEach(panel => panel.open = false);
+    calc();
+  };
+  byId("copyBtn").onclick = async () => {
+    const result = last;
+    if (!result) return;
+    const text = "QTc (" + result.method + "): " + result.qtc + " ms";
+    try {
+      await navigator.clipboard.writeText(text);
+      if (last === result) byId("copied").textContent = "Kopiert";
+    } catch {
+      if (last !== result) return;
+      byId("manual").value = text;
+      byId("manual").hidden = false;
+      byId("manual").select();
+      byId("copied").textContent = "Manuell kopieren";
+    }
+  };
+  window.addEventListener("pageshow",calc);
   calc();
 </script>
-
 <script src="nav.js"></script>
 </body>
 </html>
